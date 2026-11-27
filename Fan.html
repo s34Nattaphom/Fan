@@ -1,1 +1,2491 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>พัดลมไร้ใบพัด 3D Print — รุ่นกะทัดรัด 3 ชิ้น PLA/PETG (Delta 82×82)</title>
+  <meta name="description" content="โมเดล 3 มิติแบบโต้ตอบได้สำหรับพัดลมไร้ใบพัด 3D Print วัสดุเดียว (PLA/PETG) 3 ชิ้น สำหรับพัดลม Delta FFB0812EHE 82×82×38 มม. พร้อมส่งออกไฟล์ .STL" />
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r160 ES Modules (GitHub Pages Ready) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 34%, #ffffff 0%, #f5f7fa 62%, #e8eef5 100%);
+      font-family: 'Prompt', sans-serif;
+      color: #0f172a;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    input[type="range"].cad-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"].cad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f97316;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.45);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].cad-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f97316;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.45);
+      cursor: pointer;
+    }
+
+    .panel-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .panel-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes spinFast {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-active {
+      animation: spinFast 0.55s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Screen Interactive 3D Viewport -->
+  <div id="canvas-container" aria-label="โมเดล 3 มิติ พัดลมไร้ใบพัด 3 ชิ้น วัสดุเดียว สำหรับ Delta 82x82"></div>
+
+  <!-- Top Header -->
+  <header class="fixed top-3.5 left-0 right-0 z-30 pointer-events-none px-3 sm:px-4 flex items-start justify-between gap-2">
+    <div class="pointer-events-auto bg-white/92 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 max-w-[calc(100vw-120px)] sm:max-w-lg">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.75)] shrink-0"></span>
+        <h1 class="text-[11.5px] sm:text-sm font-semibold text-slate-900 leading-tight truncate">
+          พัดลมไร้ใบพัด 3 ชิ้น · PLA/PETG ล้วน
+        </h1>
+      </div>
+      <p class="mt-0.5 text-[9.5px] sm:text-[11px] text-slate-500 leading-tight truncate">
+        <span class="text-emerald-700 font-medium">พิมพ์ฐาน 180 มม. ได้</span>
+        <span class="mx-1 text-slate-300">·</span>
+        <span>Delta 82×82×38</span>
+        <span class="mx-1 text-slate-300">·</span>
+        <span class="font-mono text-slate-700 font-medium">Ø128 × H258 มม.</span>
+      </p>
+    </div>
+
+    <button id="panel-toggle-btn" type="button"
+      class="pointer-events-auto bg-white/92 hover:bg-white backdrop-blur-md border border-slate-200/90 shadow-md rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-800 transition-all active:scale-95 shrink-0">
+      <svg class="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+      <span id="panel-toggle-label">เครื่องมือ</span>
+    </button>
+  </header>
+
+  <!-- 3-Step Installation Guide Floating Card -->
+  <section id="guide-card"
+    class="hidden fixed bottom-[126px] sm:bottom-[92px] left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-24px)] max-w-[430px] bg-white/96 backdrop-blur-lg border border-orange-200/90 shadow-xl rounded-2xl p-3 sm:p-3.5 transition-all">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="guide-step-badge" class="w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-semibold flex items-center justify-center shrink-0">1</span>
+        <div class="min-w-0">
+          <div class="text-[10px] font-medium uppercase tracking-wide text-orange-600">ประกอบ 3 ขั้นตอน (วัสดุเดียว ไม่ใช้น็อต/ยาง)</div>
+          <h2 id="guide-step-title" class="text-xs sm:text-[13px] font-semibold text-slate-900 leading-snug"></h2>
+        </div>
+      </div>
+      <button id="guide-close-btn" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg shrink-0" aria-label="ปิดคู่มือ">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <p id="guide-step-desc" class="mt-1.5 text-[11px] text-slate-600 leading-relaxed"></p>
+
+    <div class="mt-2.5 flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <div id="guide-dots" class="flex items-center gap-1.5">
+        <button data-step="0" type="button" class="guide-dot w-6 h-6 rounded-full text-[11px] font-semibold transition-all">1</button>
+        <button data-step="1" type="button" class="guide-dot w-6 h-6 rounded-full text-[11px] font-semibold transition-all">2</button>
+        <button data-step="2" type="button" class="guide-dot w-6 h-6 rounded-full text-[11px] font-semibold transition-all">3</button>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button id="guide-prev-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors">ก่อนหน้า</button>
+        <button id="guide-play-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-[11px] font-medium text-white shadow-sm transition-colors">
+          <span id="guide-play-label">หยุด</span>
+        </button>
+        <button id="guide-next-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors">ถัดไป</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collapsible Right Tools Drawer -->
+  <aside id="control-panel"
+    class="fixed top-[68px] right-3 sm:right-4 z-30 w-[calc(100vw-24px)] max-w-[340px] max-h-[calc(100vh-206px)] sm:max-h-[calc(100vh-154px)] bg-white/95 backdrop-blur-lg border border-slate-200/90 shadow-xl rounded-2xl flex flex-col overflow-hidden transition-all duration-200 origin-top-right">
+
+    <div class="panel-scroll overflow-y-auto p-3.5 space-y-3.5">
+
+      <!-- 0. 3D Controls: Auto-Rotate & FPS -->
+      <section class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-2">
+        <button id="btn-autorotate" type="button"
+          class="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 hover:text-orange-600 transition-colors">
+          <span id="autorotate-dot" class="w-2 h-2 rounded-full bg-slate-300 transition-colors"></span>
+          หมุน 360° อัตโนมัติ
+        </button>
+        <span id="fps-badge" class="font-mono text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">60 FPS</span>
+      </section>
+
+      <!-- 1. Quick Camera Zooms -->
+      <section>
+        <div class="text-xs font-semibold text-slate-800 mb-1.5">มุมกล้องตรวจจุดสำคัญ</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-cam="overview" type="button" class="cam-btn px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-medium text-slate-700 hover:text-orange-700 transition-colors">
+            มุมมองเต็มตัว
+          </button>
+          <button data-cam="neckY" type="button" class="cam-btn px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-medium text-slate-700 hover:text-orange-700 transition-colors">
+            ซูมคอ Y-เปิดโล่ง
+          </button>
+          <button data-cam="springBay" type="button" class="cam-btn px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-medium text-slate-700 hover:text-orange-700 transition-colors">
+            ซูมครีบสปริง PLA
+          </button>
+          <button data-cam="coandaSlot" type="button" class="cam-btn px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-medium text-slate-700 hover:text-orange-700 transition-colors">
+            ซูมช่อง Coanda 1.8 มม.
+          </button>
+        </div>
+      </section>
+
+      <hr class="border-slate-200/70" />
+
+      <!-- 2. Explode + Cutaway Sliders -->
+      <section class="space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="explode-slider" class="text-xs font-semibold text-slate-800">ระยะแยกชิ้นส่วน (Explode)</label>
+            <span id="explode-value" class="font-mono text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">0%</span>
+          </div>
+          <input id="explode-slider" type="range" min="0" max="100" value="0" step="1" class="cad-slider" />
+          <div id="explode-stage-text" class="mt-1 text-[10.5px] text-slate-500">
+            ประกอบล็อกสนิท 20° พร้อมใช้งาน (ไม่ใช้น็อต/ยาง)
+          </div>
+        </div>
+
+        <div id="cutaway-slider-box" class="hidden bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="cutaway-slider" id="cutaway-slider-label" class="text-[11px] font-semibold text-slate-800">ตำแหน่งระนาบผ่า (แกน Z)</label>
+            <div class="flex items-center gap-1.5">
+              <span id="cutaway-value" class="font-mono text-[11px] font-semibold text-orange-600">0 มม.</span>
+              <button id="cutaway-reset-btn" type="button" class="text-[10px] px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:border-orange-300 text-slate-600 hover:text-orange-600">
+                0 มม.
+              </button>
+            </div>
+          </div>
+          <input id="cutaway-slider" type="range" min="-65" max="65" value="0" step="1" class="cad-slider" />
+        </div>
+      </section>
+
+      <hr class="border-slate-200/70" />
+
+      <!-- 3. Part Visibility Toggles -->
+      <section class="space-y-1.5">
+        <div class="text-xs font-semibold text-slate-800 mb-1">แสดง/ซ่อนชิ้นส่วน (พิมพ์แค่ 3 ชิ้น)</div>
+
+        <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer">
+          <span class="flex items-center gap-2 text-xs text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-400"></span>
+            Part 1: ห่วงลม + คอ Y + บ่าซีล PLA
+          </span>
+          <input id="toggle-part1" type="checkbox" checked class="accent-orange-500 w-4 h-4 rounded" />
+        </label>
+
+        <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer">
+          <span class="flex items-center gap-2 text-xs text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+            พัดลมจริง Delta 82×82×38 (ไม่อยู่ใน STL)
+          </span>
+          <input id="toggle-fan" type="checkbox" checked class="accent-orange-500 w-4 h-4 rounded" />
+        </label>
+
+        <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer">
+          <span class="flex items-center gap-2 text-xs text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-500"></span>
+            Part 2: ฐานช่องเปิดบน + 8 ครีบสปริง PLA
+          </span>
+          <input id="toggle-part2" type="checkbox" checked class="accent-orange-500 w-4 h-4 rounded" />
+        </label>
+
+        <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer">
+          <span class="flex items-center gap-2 text-xs text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            Part 3: ฝาล่าง + กรวยกลวง + 4 ขา PLA
+          </span>
+          <input id="toggle-part3" type="checkbox" checked class="accent-orange-500 w-4 h-4 rounded" />
+        </label>
+
+        <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-50 cursor-pointer border border-emerald-200/70">
+          <span class="flex items-center gap-2 text-xs font-medium text-slate-800">
+            <span class="w-2.5 h-2.5 rounded-sm border-2 border-dashed border-emerald-600 bg-white"></span>
+            เส้นกรอบฐานพิมพ์ 180 & 220 มม.
+          </span>
+          <input id="toggle-buildplate" type="checkbox" checked class="accent-orange-500 w-4 h-4 rounded" />
+        </label>
+      </section>
+
+      <hr class="border-slate-200/70" />
+
+      <!-- 4. Engineering Spec Card -->
+      <section class="bg-emerald-50/85 border border-emerald-200/80 rounded-xl p-2.5 space-y-1">
+        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-900">
+          <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          สเปกรุ่นกะทัดรัด · เคลียร์จุดทับซ้อนแล้ว
+        </div>
+        <ul class="text-[10.5px] text-emerald-900/90 space-y-0.5 pl-1 leading-relaxed">
+          <li>• ขนาดรวม: <span class="font-mono font-semibold">Ø128 × H258 มม.</span> (Part 1 สูง 177.6 มม.)</li>
+          <li>• พัดลมจริงไม่ย่อ: <span class="font-mono font-semibold">82×82×38 มม.</span> (Delta 12V 1.35A)</li>
+          <li>• วัสดุเดียว 100%: ตัดยาง/โฟม ใช้ <span class="font-semibold">8 ครีบสปริง PLA</span> ลดสั่น</li>
+          <li>• เผื่อระยะพิมพ์: ช่องสวม <span class="font-mono font-semibold">82.6×82.6</span> (+0.3/ด้าน) เขี้ยวล็อก <span class="font-mono font-semibold">+0.4 มม.</span></li>
+          <li>• Slicer แนะนำ: 0.20 มม., 3 Walls, 15% Gyroid, ไม่ต้องใช้ Support</li>
+        </ul>
+      </section>
+
+      <hr class="border-slate-200/70" />
+
+      <!-- 5. Binary .STL Downloads -->
+      <section>
+        <div class="text-xs font-semibold text-slate-800 mb-2 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-orange-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          ดาวน์โหลดไฟล์พิมพ์ 3D (.STL · มม. แกน Z ตั้ง)
+        </div>
+        <div class="space-y-1.5">
+          <button data-stl="part1" type="button" class="stl-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-medium text-slate-700 hover:text-orange-700 transition-colors text-left">
+            <span>Part 1: ห่วงลม + คอ Y (H177.6)</span>
+            <span class="font-mono text-[10px] font-semibold text-orange-600 ml-1 shrink-0">.STL</span>
+          </button>
+          <button data-stl="part2" type="button" class="stl-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-medium text-slate-700 hover:text-orange-700 transition-colors text-left">
+            <span>Part 2: ฐาน + ครีบสปริง (H83.4)</span>
+            <span class="font-mono text-[10px] font-semibold text-orange-600 ml-1 shrink-0">.STL</span>
+          </button>
+          <button data-stl="part3" type="button" class="stl-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-medium text-slate-700 hover:text-orange-700 transition-colors text-left">
+            <span>Part 3: ฝาล่าง + กรวย + ขา (H38.0)</span>
+            <span class="font-mono text-[10px] font-semibold text-orange-600 ml-1 shrink-0">.STL</span>
+          </button>
+          <button data-stl="allBed" type="button" class="stl-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-[11px] font-medium text-white shadow-sm transition-colors text-left">
+            <span>รวม 3 ชิ้นจัดวางแยก (Z=0)</span>
+            <span class="font-mono text-[10px] font-semibold text-orange-100 ml-1 shrink-0">.STL</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- Bottom Quick Control Bar -->
+  <nav class="fixed bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-20px)] max-w-[436px] sm:w-auto sm:max-w-[96vw]">
+    <div class="bg-white/95 backdrop-blur-lg border border-slate-200/90 shadow-lg rounded-2xl p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
+
+      <!-- View Modes -->
+      <div class="grid grid-cols-4 sm:flex items-center bg-slate-100/95 rounded-xl p-0.5 gap-0.5">
+        <button data-mode="solid" type="button" class="mode-btn py-2 sm:px-3 rounded-lg text-[11.5px] sm:text-xs font-medium transition-all bg-white text-slate-900 shadow-sm whitespace-nowrap">ปกติ</button>
+        <button data-mode="xray" type="button" class="mode-btn py-2 sm:px-3 rounded-lg text-[11.5px] sm:text-xs font-medium transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">โปร่งแสง</button>
+        <button data-mode="frontCut" type="button" class="mode-btn py-2 sm:px-3 rounded-lg text-[11.5px] sm:text-xs font-medium transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">ผ่าหน้า</button>
+        <button data-mode="sideCut" type="button" class="mode-btn py-2 sm:px-3 rounded-lg text-[11.5px] sm:text-xs font-medium transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">ผ่าข้าง</button>
+      </div>
+
+      <div class="hidden sm:block w-px h-6 bg-slate-200 mx-0.5"></div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
+        <button id="btn-airflow" type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-medium flex items-center justify-center gap-1 transition-all bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-transparent">
+          <svg id="airflow-icon" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12c0-2.5 2-4.5 4.5-4.5S21 9.5 21 12s-2 4.5-4.5 4.5M12 12c0 2.5-2 4.5-4.5 4.5S3 14.5 3 12s2-4.5 4.5-4.5M12 12c2.5 0 4.5 2 4.5 4.5S14.5 21 12 21s-4.5-2-4.5-4.5M12 12c-2.5 0-4.5-2-4.5-4.5S9.5 3 12 3s4.5 2 4.5 4.5" />
+          </svg>
+          <span class="whitespace-nowrap">จำลองลม</span>
+        </button>
+
+        <button id="btn-install-guide" type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-medium flex items-center justify-center gap-1 transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+          <span class="whitespace-nowrap">วิธีใส่พัดลม</span>
+        </button>
+
+        <button id="btn-quick-explode" type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-medium flex items-center justify-center gap-1 transition-all bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+          <span id="quick-explode-label" class="whitespace-nowrap">แยกชิ้น</span>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-[68px] left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200 bg-slate-900/92 backdrop-blur-md text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-[90vw]">
+    <span class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
+    <span id="toast-msg" class="leading-snug">พร้อมใช้งาน</span>
+  </div>
+
+  <!-- Main Three.js Application -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+    // =========================================================================
+    // 1. COMPACT 3-PART SINGLE-MATERIAL SPEC (1 Three.js unit = 1.0 mm)
+    //    Fits real Delta FFB0812EHE (82 × 82 × 38 mm) — ZERO TPU / FOAM / RUBBER
+    //    All joints strictly non-overlapping with 0.2–0.4 mm FDM print clearances
+    // =========================================================================
+    const SPEC = {
+      // Real Delta Electronics FFB0812EHE (unscaled!)
+      fanSize: 82.0,
+      fanHeight: 38.0,
+      fanBoreR: 38.0,       // Ø76 mm impeller bore
+      fanHubR: 19.0,        // Ø38 mm motor hub
+      fanPitch: 71.5,       // 71.5 mm mounting hole spacing
+      fanHoleR: 2.25,       // Ø4.5 mm screw holes
+
+      // Compact Base Housing (Part 2): Ø128 mm OD, H = 83.4 mm (Y = 5.0 .. 88.4)
+      baseOuterR: 64.0,     // Ø128.0 mm outer diameter
+      baseInnerR: 61.2,     // Ø122.4 mm inner chamber (2.8 mm outer wall)
+      bayCoreIn: 58.6,      // Bayonet collar inner wall (clears 82.6 square outer corner 58.2 mm!)
+      bayCoreOut: 60.0,     // Bayonet collar core OD
+      bayTrackOut: 61.6,    // Bayonet track OD (0.4 mm radial clearance to Part 1 skirt 62.0!)
+      socketSize: 82.6,     // 82.6 × 82.6 mm (+0.3 mm per side around 82.0 mm fan)
+      socketFillet: 5.0,    // 5.0 mm corner fillet
+      socketWall: 2.2,      // 2.2 mm square wall (outer corner R = 58.2 mm < 58.6 mm)
+      intakeBoreR: 38.0,    // Ø76.0 mm concentric circular intake/exhaust bore
+
+      // Back-Right Corner Vertical Cable Pass-Through Slot (11 × 8 mm)
+      cableSlotX: 32.0,
+      cableSlotZ: -34.0,
+      cableSlotW: 11.0,
+      cableSlotD: 8.0,
+
+      // Vertical Zonation (Total Height = 258.0 mm)
+      feetH: 2.0,           // Y = 0.0 .. 2.0 mm built-in 45° chamfered PLA feet on Part 3
+      capPlateTopY: 5.0,    // Y = 2.0 .. 5.0 mm Part 3 base plate (3.0 mm)
+      louverBotY: 11.0,     // Y = 5.0 .. 11.0 mm Part 2 bottom rim + 12×12 rear cable notch
+      louverTopY: 44.0,     // Y = 11.0 .. 44.0 mm 360° angled anti-whistle louvers
+      shelfBotY: 44.0,      // Y = 44.0 .. 48.0 mm solid 4.0 mm fan support shelf
+      shelfTopY: 48.0,
+      fanBotY: 48.0,        // Delta fan sits directly on PLA shelf (Y = 48.0 .. 86.0)
+      fanTopY: 86.0,
+      bayonetBotY: 80.4,    // Y = 80.4 .. 88.4 mm stepped bayonet lock zone (ZERO overlap!)
+      baseTopY: 88.4,       // Top deck of Part 2 (2.4 mm above fan top for built-in PLA seal)
+
+      // Part 1: Compact Hollow Y-Junction Air Loop (Y = 80.4 .. 258.0 -> H = 177.6 mm!)
+      ringCenterY: 180.0,
+      ringOuterR: 78.0,     // 180 + 78 = 258.0 mm total height
+      ringInnerR: 50.0,     // Ø100 mm center opening (bottom arch Y = 130 mm)
+      ringHalfD: 23.0,      // 46.0 mm depth
+      loopWall: 2.4,        // 2.4 mm wall thickness
+      coandaSlit: 1.8,      // 1.8 mm Coanda exit slot
+      zSlit: -5.5,
+      sealedHalfDeg: 34.0,  // Bottom ±34° Coanda slot sealed solid
+      neckHalfDeg: 44.0,    // Bottom ±44° outer C-shell opens directly into hollow Y-neck
+    };
+
+    const state = {
+      viewMode: 'solid',
+      cutOffset: 0,
+      explode: 0,
+      explodeTarget: null,
+      airflowOn: false,
+      fanAngularSpeed: 0,
+      autoRotate: false,
+      panelOpen: window.innerWidth >= 1024,
+      cameraAnim: null,
+      shadowDirty: true,
+
+      guideActive: false,
+      guideStep: 0,
+      guidePlaying: true,
+      guideStepClock: 0,
+    };
+
+    const clipFrontPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.0);
+    const clipSidePlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.0);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    function markShadowDirty() {
+      state.shadowDirty = true;
+    }
+
+    // =========================================================================
+    // 2. SMOOTH 60FPS STUDIO SCENE + ROOM ENVIRONMENT IBL + BUILD PLATE GRIDS
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    let scene, camera, renderer, controls;
+
+    try {
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xf5f7fa, 0.00046);
+
+      camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 1, 3200);
+      camera.position.set(240, 192, 335);
+
+      const isMobile = window.innerWidth < 768;
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.autoUpdate = false; // Smart shadow caching for locked 60 FPS
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.03;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.localClippingEnabled = true;
+      container.appendChild(renderer.domElement);
+
+      // Studio Image-Based Lighting (RoomEnvironment) for realistic 3D curvature & depth
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.42;
+      pmrem.dispose();
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.068;
+      controls.target.set(0, 128, 0);
+      controls.minDistance = 60;
+      controls.maxDistance = 1100;
+      controls.maxPolarAngle = Math.PI * 0.515;
+      controls.autoRotateSpeed = 1.35;
+
+      controls.addEventListener('start', () => {
+        state.cameraAnim = null;
+        if (state.autoRotate) setAutoRotate(false);
+      });
+    } catch (err) {
+      container.innerHTML = `<div class="flex items-center justify-center h-full p-6 text-center text-sm text-slate-700">อุปกรณ์นี้ไม่รองรับ WebGL 3D (${err.message})</div>`;
+      throw err;
+    }
+
+    // Studio Three-Point Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
+    hemiLight.position.set(0, 480, 0);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffefb, 1.15);
+    keyLight.position.set(230, 400, 270);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = window.innerWidth < 768 ? 1024 : 2048;
+    keyLight.shadow.mapSize.height = window.innerWidth < 768 ? 1024 : 2048;
+    keyLight.shadow.camera.near = 40;
+    keyLight.shadow.camera.far = 1200;
+    const sb = 230;
+    keyLight.shadow.camera.left = -sb;
+    keyLight.shadow.camera.right = sb;
+    keyLight.shadow.camera.top = sb + 130;
+    keyLight.shadow.camera.bottom = -sb + 60;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.45;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xeef6ff, 0.55);
+    fillLight.position.set(-250, 180, 200);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfff5ea, 0.48);
+    rimLight.position.set(-140, 250, -260);
+    scene.add(rimLight);
+
+    // Floor Shadow & Dual Printer Bed Outlines (180×180 mm Green + 220×220 mm Orange)
+    const floorShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1800, 1800),
+      new THREE.ShadowMaterial({ opacity: 0.14 })
+    );
+    floorShadow.rotation.x = -Math.PI / 2;
+    floorShadow.receiveShadow = true;
+    scene.add(floorShadow);
+
+    const buildPlateGroup = new THREE.Group();
+    scene.add(buildPlateGroup);
+
+    const fineGrid = new THREE.GridHelper(500, 50, 0xcbd5e1, 0xe2e8f0);
+    fineGrid.position.y = 0.04;
+    fineGrid.material.transparent = true;
+    fineGrid.material.opacity = 0.45;
+    buildPlateGroup.add(fineGrid);
+
+    function addBedOutline(sizeMm, colorHex, yPos) {
+      const h = sizeMm * 0.5;
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-h, yPos, -h),
+          new THREE.Vector3(h, yPos, -h),
+          new THREE.Vector3(h, yPos, h),
+          new THREE.Vector3(-h, yPos, h),
+          new THREE.Vector3(-h, yPos, -h),
+        ]),
+        new THREE.LineDashedMaterial({ color: colorHex, dashSize: 8, gapSize: 5, transparent: true, opacity: 0.78 })
+      );
+      line.computeLineDistances();
+      buildPlateGroup.add(line);
+    }
+    addBedOutline(180, 0x10b981, 0.25); // 180 × 180 mm compact printer bed (green dashed)
+    addBedOutline(220, 0xf97316, 0.20); // 220 × 220 mm standard printer bed (orange dashed)
+
+    // =========================================================================
+    // 3. MATERIALS & DELTA FFB0812EHE LABEL TEXTURE
+    // =========================================================================
+    function createDeltaLabelTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#181c22';
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.beginPath();
+      ctx.arc(256, 256, 224, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(256, 128);
+      ctx.beginPath();
+      ctx.moveTo(0, -46);
+      ctx.lineTo(44, 30);
+      ctx.lineTo(-44, 30);
+      ctx.closePath();
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(20, 20);
+      ctx.lineTo(-20, 20);
+      ctx.closePath();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 8, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('DC BRUSHLESS', 256, 210);
+      ctx.font = 'bold 34px monospace';
+      ctx.fillText('MODEL FFB0812EHE', 256, 254);
+      ctx.font = 'bold 30px monospace';
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('DC12V   1.35A', 256, 298);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 21px sans-serif';
+      ctx.fillText('82 × 82 × 38 mm  TURBO', 256, 338);
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('DELTA ELECTRONICS, INC.', 256, 382);
+      ctx.font = '18px monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('CE  RU  PAT.  -F00', 256, 416);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    const cadCutUniforms = { uCutActive: { value: 0.0 } };
+    const clippedMaterials = [];
+    const xrayOuterMaterials = [];
+    const xrayInnerMaterials = [];
+    const xrayEdgeLines = [];
+
+    function createCADMaterial({ color, cutColor, roughness = 0.42, metalness = 0.02, xrayGroup = 'none' }) {
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness,
+        side: THREE.FrontSide,
+        clipShadows: true,
+      });
+
+      const cutCol = new THREE.Color(cutColor);
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uCutActive = cadCutUniforms.uCutActive;
+        shader.uniforms.uCutColor = { value: cutCol };
+        shader.fragmentShader =
+          `uniform float uCutActive;\nuniform vec3 uCutColor;\n` +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `#include <opaque_fragment>
+            if (!gl_FrontFacing && uCutActive > 0.5) {
+              float shade = 0.88 + 0.16 * abs(normalize(normal).y);
+              gl_FragColor = vec4(uCutColor * shade, 1.0);
+            }`
+          );
+      };
+      mat.customProgramCacheKey = () => `cad_cut_single_${cutColor}`;
+
+      clippedMaterials.push(mat);
+      if (xrayGroup === 'outer') xrayOuterMaterials.push(mat);
+      if (xrayGroup === 'inner') xrayInnerMaterials.push(mat);
+      return mat;
+    }
+
+    // Single-material PLA/PETG matte white + crisp inner contrast
+    const matPLAOuter = createCADMaterial({ color: 0xf8fafc, cutColor: 0x334155, roughness: 0.40, xrayGroup: 'outer' });
+    const matPLAInner = createCADMaterial({ color: 0xeff3f8, cutColor: 0x334155, roughness: 0.44, xrayGroup: 'inner' });
+    const matPLASpring = createCADMaterial({ color: 0xf97316, cutColor: 0xc2410c, roughness: 0.42, xrayGroup: 'none' }); // Highlighted orange visually; printed as part of Part 2 PLA!
+
+    const matFanFrame = createCADMaterial({ color: 0x1d222b, cutColor: 0x0f172a, roughness: 0.45, metalness: 0.14 });
+    const matFanBlade = createCADMaterial({ color: 0x2c3442, cutColor: 0x1e293b, roughness: 0.34, metalness: 0.18 });
+    const matDeltaSticker = new THREE.MeshStandardMaterial({ map: createDeltaLabelTexture(), roughness: 0.32, metalness: 0.02, clipShadows: true });
+    clippedMaterials.push(matDeltaSticker);
+
+    const matConnector = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42, clipShadows: true });
+    const matWireBlack = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.60, clipShadows: true });
+    const matWireRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.54, clipShadows: true });
+    const matWireBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.54, clipShadows: true });
+    clippedMaterials.push(matConnector, matWireBlack, matWireRed, matWireBlue);
+
+    const matAlignDot = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.36 });
+    const matLED = new THREE.MeshStandardMaterial({ color: 0x94a3b8, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.28 });
+
+    const matXrayEdge = new THREE.LineBasicMaterial({
+      color: 0x475569,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    });
+
+    // =========================================================================
+    // 4. CLEAN SMOOTH GEOMETRY BUILDERS + DRAW-CALL MERGER
+    // =========================================================================
+    function mergeCleanGeometries(geos) {
+      const normalized = geos.map((g) => {
+        const nonIdx = g.index ? g.toNonIndexed() : g.clone();
+        if (nonIdx.attributes.uv) nonIdx.deleteAttribute('uv');
+        if (!nonIdx.attributes.normal) nonIdx.computeVertexNormals();
+        return nonIdx;
+      });
+      const merged = mergeGeometries(normalized, false);
+      normalized.forEach((g) => g.dispose());
+      geos.forEach((g) => g.dispose());
+      return merged;
+    }
+
+    function addMergedCADMesh(parent, geos, mat, { excludeSTL = false, addXrayEdges = false, edgeAngle = 36 } = {}) {
+      const geo = geos.length === 1 ? geos[0] : mergeCleanGeometries(geos);
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      if (excludeSTL) m.userData.excludeFromSTL = true;
+      parent.add(m);
+
+      if (addXrayEdges) {
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, edgeAngle), matXrayEdge);
+        edges.visible = false;
+        edges.userData.excludeFromSTL = true;
+        m.add(edges);
+        xrayEdgeLines.push(edges);
+      }
+      return m;
+    }
+
+    function createRoundedRectPath(w, h, r, clockwise = false, cx = 0, cy = 0) {
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const rr = Math.min(r, hw, hh);
+      const path = new THREE.Path();
+      if (!clockwise) {
+        path.moveTo(cx - hw + rr, cy - hh);
+        path.lineTo(cx + hw - rr, cy - hh);
+        path.absarc(cx + hw - rr, cy - hh + rr, rr, -Math.PI * 0.5, 0, false);
+        path.lineTo(cx + hw, cy + hh - rr);
+        path.absarc(cx + hw - rr, cy + hh - rr, rr, 0, Math.PI * 0.5, false);
+        path.lineTo(cx - hw + rr, cy + hh);
+        path.absarc(cx - hw + rr, cy + hh - rr, rr, Math.PI * 0.5, Math.PI, false);
+        path.lineTo(cx - hw, cy - hh + rr);
+        path.absarc(cx - hw + rr, cy - hh + rr, rr, Math.PI, Math.PI * 1.5, false);
+      } else {
+        path.moveTo(cx - hw + rr, cy - hh);
+        path.absarc(cx - hw + rr, cy - hh + rr, rr, Math.PI * 1.5, Math.PI, true);
+        path.lineTo(cx - hw, cy + hh - rr);
+        path.absarc(cx - hw + rr, cy + hh - rr, rr, Math.PI, Math.PI * 0.5, true);
+        path.lineTo(cx + hw - rr, cy + hh);
+        path.absarc(cx + hw - rr, cy + hh - rr, rr, Math.PI * 0.5, 0, true);
+        path.lineTo(cx + hw, cy - hh + rr);
+        path.absarc(cx + hw - rr, cy - hh + rr, rr, 0, -Math.PI * 0.5, true);
+      }
+      path.closePath();
+      return path;
+    }
+
+    function extrudeHorizontal(shape, y0, y1, curveSegments = 56) {
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: y1 - y0,
+        bevelEnabled: false,
+        curveSegments,
+      });
+      geo.rotateX(-Math.PI * 0.5);
+      geo.translate(0, y0, 0);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    /**
+     * Smooth-shaded hollow cylindrical arc [y0, y1], angle [a0, a1], optional helical twist.
+     * Separates smooth cylindrical outer/inner skins from crisp top/bottom/end caps.
+     */
+    function createSmoothHollowArcGeo(rIn, rOut, y0, y1, a0, a1, segs = 48, twistRad = 0) {
+      const isFull = Math.abs((a1 - a0) - Math.PI * 2) < 1e-4 && Math.abs(twistRad) < 1e-5;
+      const vSteps = Math.abs(twistRad) > 1e-4 ? 8 : 1;
+      const partsGeo = [];
+
+      function buildSkin(r, flip) {
+        const pos = [];
+        const idx = [];
+        for (let iv = 0; iv <= vSteps; iv++) {
+          const v = iv / vSteps;
+          const y = y0 + (y1 - y0) * v;
+          const tw = twistRad * v;
+          for (let i = 0; i <= segs; i++) {
+            const a = a0 + (i / segs) * (a1 - a0) + tw;
+            pos.push(r * Math.sin(a), y, r * Math.cos(a));
+          }
+        }
+        const stride = segs + 1;
+        for (let iv = 0; iv < vSteps; iv++) {
+          for (let i = 0; i < segs; i++) {
+            const p00 = iv * stride + i;
+            const p10 = p00 + 1;
+            const p01 = (iv + 1) * stride + i;
+            const p11 = p01 + 1;
+            if (!flip) idx.push(p00, p10, p11, p00, p11, p01);
+            else idx.push(p00, p11, p10, p00, p01, p11);
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
+      }
+
+      partsGeo.push(buildSkin(rOut, false), buildSkin(rIn, true));
+
+      // Flat caps (top, bottom, and optional side ends)
+      const capPos = [];
+      const capIdx = [];
+      let vc = 0;
+      function quad(p0, p1, p2, p3) {
+        capPos.push(...p0, ...p1, ...p2, ...p3);
+        capIdx.push(vc, vc + 1, vc + 2, vc, vc + 2, vc + 3);
+        vc += 4;
+      }
+
+      for (let i = 0; i < segs; i++) {
+        const t0 = a0 + (i / segs) * (a1 - a0);
+        const t1 = a0 + ((i + 1) / segs) * (a1 - a0);
+        const t0Top = t0 + twistRad;
+        const t1Top = t1 + twistRad;
+
+        // Top cap (+Y)
+        quad(
+          [rIn * Math.sin(t0Top), y1, rIn * Math.cos(t0Top)],
+          [rOut * Math.sin(t0Top), y1, rOut * Math.cos(t0Top)],
+          [rOut * Math.sin(t1Top), y1, rOut * Math.cos(t1Top)],
+          [rIn * Math.sin(t1Top), y1, rIn * Math.cos(t1Top)]
+        );
+        // Bottom cap (-Y)
+        quad(
+          [rOut * Math.sin(t0), y0, rOut * Math.cos(t0)],
+          [rIn * Math.sin(t0), y0, rIn * Math.cos(t0)],
+          [rIn * Math.sin(t1), y0, rIn * Math.cos(t1)],
+          [rOut * Math.sin(t1), y0, rOut * Math.cos(t1)]
+        );
+      }
+
+      if (!isFull) {
+        for (let iv = 0; iv < vSteps; iv++) {
+          const ya = y0 + (y1 - y0) * (iv / vSteps);
+          const yb = y0 + (y1 - y0) * ((iv + 1) / vSteps);
+          const twA = twistRad * (iv / vSteps);
+          const twB = twistRad * ((iv + 1) / vSteps);
+
+          const sa0 = a0 + twA, sb0 = a0 + twB;
+          quad(
+            [rIn * Math.sin(sa0), ya, rIn * Math.cos(sa0)],
+            [rOut * Math.sin(sa0), ya, rOut * Math.cos(sa0)],
+            [rOut * Math.sin(sb0), yb, rOut * Math.cos(sb0)],
+            [rIn * Math.sin(sb0), yb, rIn * Math.cos(sb0)]
+          );
+          const sa1 = a1 + twA, sb1 = a1 + twB;
+          quad(
+            [rOut * Math.sin(sa1), ya, rOut * Math.cos(sa1)],
+            [rIn * Math.sin(sa1), ya, rIn * Math.cos(sa1)],
+            [rIn * Math.sin(sb1), yb, rIn * Math.cos(sb1)],
+            [rOut * Math.sin(sb1), yb, rOut * Math.cos(sb1)]
+          );
+        }
+      }
+
+      const capGeo = new THREE.BufferGeometry();
+      capGeo.setAttribute('position', new THREE.Float32BufferAttribute(capPos, 3));
+      capGeo.setIndex(capIdx);
+      capGeo.computeVertexNormals();
+      partsGeo.push(capGeo);
+
+      return mergeCleanGeometries(partsGeo);
+    }
+
+    function createSweptArcStripGeo(profileCCW, cy, phiStart, phiEnd, phiSegs = 96, capEnds = false) {
+      const m = profileCCW.length;
+      const positions = [];
+      const indices = [];
+
+      for (let i = 0; i <= phiSegs; i++) {
+        const phi = phiStart + (i / phiSegs) * (phiEnd - phiStart);
+        const cp = Math.cos(phi), sp = Math.sin(phi);
+        for (let j = 0; j < m; j++) {
+          positions.push(profileCCW[j][0] * cp, cy + profileCCW[j][0] * sp, profileCCW[j][1]);
+        }
+      }
+      for (let i = 0; i < phiSegs; i++) {
+        const rA = i * m;
+        const rB = (i + 1) * m;
+        for (let j = 0; j < m - 1; j++) {
+          indices.push(rA + j, rB + j, rB + j + 1, rA + j, rB + j + 1, rA + j + 1);
+        }
+      }
+
+      if (capEnds && m >= 3) {
+        const pts2D = profileCCW.map(([r, z]) => new THREE.Vector2(r, z));
+        const tris = THREE.ShapeUtils.triangulateShape(pts2D, []);
+
+        const sBase = positions.length / 3;
+        const cs = Math.cos(phiStart), ss = Math.sin(phiStart);
+        for (let j = 0; j < m; j++) {
+          positions.push(profileCCW[j][0] * cs, cy + profileCCW[j][0] * ss, profileCCW[j][1]);
+        }
+        tris.forEach(([a, b, c]) => indices.push(sBase + a, sBase + b, sBase + c));
+
+        const eBase = positions.length / 3;
+        const ce = Math.cos(phiEnd), se = Math.sin(phiEnd);
+        for (let j = 0; j < m; j++) {
+          positions.push(profileCCW[j][0] * ce, cy + profileCCW[j][0] * se, profileCCW[j][1]);
+        }
+        tris.forEach(([a, b, c]) => indices.push(eBase + a, eBase + c, eBase + b));
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createOuterShellCapGeo(outerCurve, innerCurve, cy, phiStart, phiEnd, phiSegs = 96) {
+      const m = outerCurve.length;
+      const positions = [];
+      const indices = [];
+
+      for (let i = 0; i <= phiSegs; i++) {
+        const phi = phiStart + (i / phiSegs) * (phiEnd - phiStart);
+        const cp = Math.cos(phi), sp = Math.sin(phi);
+        for (let j = 0; j < m; j++) {
+          positions.push(outerCurve[j][0] * cp, cy + outerCurve[j][0] * sp, outerCurve[j][1]);
+        }
+      }
+      for (let i = 0; i < phiSegs; i++) {
+        const rA = i * m, rB = (i + 1) * m;
+        for (let j = 0; j < m - 1; j++) {
+          indices.push(rA + j, rB + j, rB + j + 1, rA + j, rB + j + 1, rA + j + 1);
+        }
+      }
+
+      const inStart = positions.length / 3;
+      for (let i = 0; i <= phiSegs; i++) {
+        const phi = phiStart + (i / phiSegs) * (phiEnd - phiStart);
+        const cp = Math.cos(phi), sp = Math.sin(phi);
+        for (let j = 0; j < m; j++) {
+          positions.push(innerCurve[j][0] * cp, cy + innerCurve[j][0] * sp, innerCurve[j][1]);
+        }
+      }
+      for (let i = 0; i < phiSegs; i++) {
+        const rA = inStart + i * m, rB = inStart + (i + 1) * m;
+        for (let j = 0; j < m - 1; j++) {
+          indices.push(rA + j, rB + j + 1, rB + j, rA + j, rA + j + 1, rB + j + 1);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createLoftedShellGeo(outerBot, innerBot, outerTop, innerTop, vSegs = 32) {
+      const n = outerBot.length;
+      const positions = [];
+      const indices = [];
+
+      function easeXZ(v) {
+        const s = v * v * (3 - 2 * v);
+        return 0.72 * v + 0.28 * s;
+      }
+
+      function addSurface(botLoop, topLoop, flip) {
+        const base = positions.length / 3;
+        for (let iv = 0; iv <= vSegs; iv++) {
+          const v = iv / vSegs;
+          const ez = easeXZ(v);
+          for (let i = 0; i < n; i++) {
+            const b = botLoop[i], t = topLoop[i];
+            positions.push(
+              b[0] + (t[0] - b[0]) * ez,
+              b[1] + (t[1] - b[1]) * v,
+              b[2] + (t[2] - b[2]) * ez
+            );
+          }
+        }
+        for (let iv = 0; iv < vStepsOr(vSegs); iv++) {
+          const rA = base + iv * n;
+          const rB = base + (iv + 1) * n;
+          for (let i = 0; i < n; i++) {
+            const iNext = (i + 1) % n;
+            const a = rA + i, b = rB + i, c = rB + iNext, d = rA + iNext;
+            if (!flip) indices.push(a, b, c, a, c, d);
+            else indices.push(a, c, b, a, d, c);
+          }
+        }
+      }
+      function vStepsOr(nVal) { return nVal; }
+
+      addSurface(outerBot, outerTop, false);
+      addSurface(innerBot, innerTop, true);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createRadialFinGeo(profileRY, thick, angleRad) {
+      const shape = new THREE.Shape();
+      profileRY.forEach(([r, y], idx) => {
+        if (idx === 0) shape.moveTo(r, y);
+        else shape.lineTo(r, y);
+      });
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false, curveSegments: 8 });
+      geo.translate(0, 0, -thick * 0.5);
+      geo.rotateY(angleRad - Math.PI * 0.5);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // =========================================================================
+    // 5. BUILD COMPACT 3-PART SINGLE-MATERIAL ASSEMBLY + REAL DELTA FAN
+    // =========================================================================
+    const assemblyRoot = new THREE.Group();
+    scene.add(assemblyRoot);
+
+    const parts = {
+      part1: new THREE.Group(), // Part 1: Compact Hollow Y-Junction Air Loop + Built-in PLA Seal Rim (H 177.6 mm)
+      fan: new THREE.Group(),   // Reference Real Delta FFB0812EHE (82×82×38 mm, 3-blade, excluded from STL)
+      part2: new THREE.Group(), // Part 2: Compact Open-Top Base + 8 Built-in PLA Spring Fins (H 83.4 mm)
+      part3: new THREE.Group(), // Part 3: Twist-Lock Bottom Cap + Smooth Parabolic Cone + 4 Built-in PLA Feet (H 38.0 mm)
+    };
+    Object.values(parts).forEach((g) => assemblyRoot.add(g));
+
+    let fanRotorGroup = new THREE.Group();
+
+    // -------------------------------------------------------------------------
+    // PART 1: COMPACT HOLLOW Y-JUNCTION AIR LOOP + NECK + BUILT-IN PLA SEAL RIM
+    // -------------------------------------------------------------------------
+    (function buildPart1() {
+      const g = parts.part1;
+      g.name = 'Part1_Compact_AirLoop_PLA';
+
+      const outerGeos = [];
+      const innerGeos = [];
+
+      const R0 = SPEC.ringInnerR;       // 50.0 mm
+      const R1 = SPEC.ringOuterR;       // 78.0 mm
+      const D = SPEC.ringHalfD;         // 23.0 mm
+      const t = SPEC.loopWall;          // 2.4 mm
+      const cy = SPEC.ringCenterY;      // 180.0 mm
+      const yDeck = SPEC.baseTopY;      // 88.4 mm
+      const Rbase = SPEC.baseOuterR;    // 64.0 mm
+      const slitGap = SPEC.coandaSlit;  // 1.8 mm
+      const zSlit = SPEC.zSlit;         // -5.5 mm
+
+      const rCrest = 54.0;
+      const zRampEnd = D - 3.6;
+      const rampSlope = Math.tan(THREE.MathUtils.degToRad(12.0));
+      const rRampEnd = R0 + (zRampEnd - zSlit) * rampSlope;
+
+      const phiSealedStart = THREE.MathUtils.degToRad(-90 - SPEC.sealedHalfDeg);
+      const phiSealedEnd = THREE.MathUtils.degToRad(-90 + SPEC.sealedHalfDeg);
+      const phiActiveStart = phiSealedEnd;
+      const phiActiveEnd = phiSealedStart + Math.PI * 2;
+
+      // 1A) Upper 292° Active Coanda Front Ramp
+      const frontActiveCCW = [
+        [rCrest, D],
+        [rCrest - 1.3, D - 0.45],
+        [rRampEnd + 0.9, D - 1.9],
+        [rRampEnd, zRampEnd],
+        [R0 + (zRampEnd - zSlit) * 0.66 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.66],
+        [R0 + (zRampEnd - zSlit) * 0.33 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.33],
+        [R0, zSlit],
+        [R0 + 0.5, zSlit - 1.1],
+        [R0 + t * 0.78, zSlit - 1.7],
+        [R0 + t, zSlit - 0.4],
+        [R0 + t + (zRampEnd - zSlit) * 0.33 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.33],
+        [R0 + t + (zRampEnd - zSlit) * 0.66 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.66],
+        [rRampEnd + t, zRampEnd - 0.6],
+        [rCrest - 0.7, D - t - 0.35],
+        [rCrest, D - t],
+      ];
+      outerGeos.push(createSweptArcStripGeo(frontActiveCCW, cy, phiActiveStart, phiActiveEnd, 100, true));
+
+      // 1B) Upper 292° Active Coanda Rear Nozzle Lip (1.8 mm gap)
+      const rLipIn = R0 - slitGap;
+      const rLipOut = rLipIn - t;
+      const rearActiveCCW = [
+        [rCrest, -D + t],
+        [rCrest - 2.2, -D + t + 0.75],
+        [R0 + 1.2, -D * 0.72],
+        [rLipIn + 1.2, zSlit - 5.4],
+        [rLipIn, zSlit - 1.8],
+        [rLipIn, zSlit],
+        [rLipIn - t * 0.5, zSlit + 0.65],
+        [rLipOut, zSlit],
+        [rLipOut + 1.0, zSlit - 5.6],
+        [R0 - 1.0, -D * 0.76],
+        [rCrest - 2.5, -D + 0.7],
+        [rCrest, -D],
+      ];
+      outerGeos.push(createSweptArcStripGeo(rearActiveCCW, cy, phiActiveStart, phiActiveEnd, 100, true));
+
+      // 1C) Bottom ±34° Sealed Solid Inner Arch (NO V-triangle, single 2.4 mm wall!)
+      const sealedBottomCCW = [
+        [rCrest, D],
+        [rCrest - 1.3, D - 0.45],
+        [rRampEnd + 0.9, D - 1.9],
+        [rRampEnd, zRampEnd],
+        [R0 + (zRampEnd - zSlit) * 0.66 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.66],
+        [R0 + (zRampEnd - zSlit) * 0.33 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.33],
+        [R0, zSlit],
+        [R0 - 0.15, zSlit - 5.8],
+        [R0 + 1.2, -D * 0.74],
+        [rCrest - 2.2, -D + 0.7],
+        [rCrest, -D],
+        [rCrest, -D + t],
+        [rCrest - 1.7, -D + t + 0.75],
+        [R0 + t + 1.0, -D * 0.70],
+        [R0 + t - 0.1, zSlit - 5.4],
+        [R0 + t, zSlit],
+        [R0 + t + (zRampEnd - zSlit) * 0.33 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.33],
+        [R0 + t + (zRampEnd - zSlit) * 0.66 * rampSlope, zSlit + (zRampEnd - zSlit) * 0.66],
+        [rRampEnd + t, zRampEnd - 0.6],
+        [rCrest - 0.7, D - t - 0.35],
+        [rCrest, D - t],
+      ];
+      outerGeos.push(createSweptArcStripGeo(sealedBottomCCW, cy, phiSealedStart, phiSealedEnd, 32, true));
+
+      // 1D) 6 Tiny External Coanda Lip Spacer Pins (1.2 × 2.4 mm)
+      const spacerAnglesDeg = [-30, 20, 68, 112, 160, 210];
+      const rPinMid = R0 - slitGap * 0.5;
+      spacerAnglesDeg.forEach((deg) => {
+        const phi = THREE.MathUtils.degToRad(deg);
+        const pinGeo = new THREE.BoxGeometry(slitGap + 0.9, 1.2, 2.4);
+        pinGeo.rotateZ(phi);
+        pinGeo.translate(rPinMid * Math.cos(phi), cy + rPinMid * Math.sin(phi), zSlit - 0.9);
+        innerGeos.push(pinGeo);
+      });
+
+      // 1E) Upper 272° Outer C-Shell Cap
+      const capSegs = 24;
+      const outerCapCurve = [];
+      const innerCapCurve = [];
+      for (let k = 0; k <= capSegs; k++) {
+        const u = k / capSegs;
+        const ang = -Math.PI * 0.5 + u * Math.PI;
+        outerCapCurve.push([
+          rCrest + (R1 - rCrest) * Math.pow(Math.cos(ang), 0.86),
+          D * Math.sin(ang)
+        ]);
+        innerCapCurve.push([
+          rCrest + (R1 - t - rCrest) * Math.pow(Math.cos(ang), 0.86),
+          (D - t) * Math.sin(ang)
+        ]);
+      }
+
+      const neckHalfRad = THREE.MathUtils.degToRad(SPEC.neckHalfDeg);
+      const phiRight = -Math.PI * 0.5 + neckHalfRad;
+      const phiLeft = -Math.PI * 0.5 - neckHalfRad;
+      const phiLeftCCW = phiLeft + Math.PI * 2;
+      outerGeos.push(createOuterShellCapGeo(outerCapCurve, innerCapCurve, cy, phiRight, phiLeftCCW, 96));
+
+      // 1F) Smooth Support-Free Hollow Lofted Y-Neck (starts cleanly at Y = 88.4 mm!)
+      const archSegs = 28;
+      const topOuterLoop = [];
+      const topInnerLoop = [];
+      function ringPt(r, z, phi) {
+        return [r * Math.cos(phi), cy + r * Math.sin(phi), z];
+      }
+
+      for (let k = 0; k < capSegs; k++) {
+        topOuterLoop.push(ringPt(outerCapCurve[k][0], outerCapCurve[k][1], phiRight));
+        topInnerLoop.push(ringPt(innerCapCurve[k][0], innerCapCurve[k][1], phiRight));
+      }
+      for (let k = 0; k < archSegs; k++) {
+        const phi = phiRight - (k / archSegs) * (neckHalfRad * 2);
+        topOuterLoop.push(ringPt(rCrest, D, phi));
+        topInnerLoop.push(ringPt(rCrest, D - t, phi));
+      }
+      for (let k = capSegs; k > 0; k--) {
+        topOuterLoop.push(ringPt(outerCapCurve[k][0], outerCapCurve[k][1], phiLeft));
+        topInnerLoop.push(ringPt(innerCapCurve[k][0], innerCapCurve[k][1], phiLeft));
+      }
+      for (let k = 0; k < archSegs; k++) {
+        const phi = phiLeft + (k / archSegs) * (neckHalfRad * 2);
+        topOuterLoop.push(ringPt(rCrest, -D, phi));
+        topInnerLoop.push(ringPt(rCrest, -D + t, phi));
+      }
+
+      const neckWall = 2.8;
+      const botOuterLoop = [];
+      const botInnerLoop = [];
+      for (let i = 0; i < topOuterLoop.length; i++) {
+        const [tx, , tz] = topOuterLoop[i];
+        const theta = Math.atan2(tz, tx);
+        botOuterLoop.push([Rbase * Math.cos(theta), yDeck, Rbase * Math.sin(theta)]);
+        botInnerLoop.push([(Rbase - neckWall) * Math.cos(theta), yDeck, (Rbase - neckWall) * Math.sin(theta)]);
+      }
+      outerGeos.push(createLoftedShellGeo(botOuterLoop, botInnerLoop, topOuterLoop, topInnerLoop, 32));
+
+      // 1G) Outer Bayonet Collar Skirt (ID 62.0 mm -> +0.4 mm clear of Part 2!)
+      //     + Flat Bottom Flange + Built-in PLA Seal Rim (Y = 86.2 .. 88.4, ID Ø76, OD Ø81.8!)
+      const RskirtIn = SPEC.bayTrackOut + 0.4; // 62.0 mm (zero collision with Part 2!)
+      const RflangeIn = SPEC.intakeBoreR;      // 38.0 mm (Ø76 mm exact bore)
+      const RsealOut = 40.9;                   // Ø81.8 mm (fits inside 82.6 mm bay with 0.4 mm clearance!)
+      const ySkirtBot = SPEC.bayonetBotY;      // 80.4 mm
+      const ySealBot = SPEC.fanTopY + 0.2;     // 86.2 mm (+0.2 mm clearance above 86.0 mm fan top!)
+
+      const collarPts = [
+        new THREE.Vector2(RskirtIn, ySkirtBot),
+        new THREE.Vector2(Rbase, ySkirtBot),
+        new THREE.Vector2(Rbase, yDeck),
+        new THREE.Vector2(Rbase - neckWall, yDeck + 2.6),
+        new THREE.Vector2(RflangeIn + 2.6, yDeck + 2.6),
+        new THREE.Vector2(RflangeIn, yDeck),
+        new THREE.Vector2(RflangeIn, ySealBot),
+        new THREE.Vector2(RsealOut, ySealBot),
+        new THREE.Vector2(RsealOut, yDeck),
+        new THREE.Vector2(RskirtIn, yDeck),
+        new THREE.Vector2(RskirtIn, ySkirtBot),
+      ];
+      outerGeos.push(new THREE.LatheGeometry(collarPts, 84));
+
+      // 3 Inward Bayonet Locking Lugs (r = 60.4 .. 62.0 mm -> 0.4 mm clear of Part 2 core 60.0!)
+      const lugHalf = THREE.MathUtils.degToRad(5.2);
+      for (let i = 0; i < 3; i++) {
+        const ang = i * ((Math.PI * 2) / 3);
+        outerGeos.push(
+          createSmoothHollowArcGeo(
+            SPEC.bayCoreOut + 0.4, // 60.4 mm
+            RskirtIn,              // 62.0 mm (flush against skirt inner wall, zero overlap!)
+            ySkirtBot + 1.4,       // 81.8 mm
+            ySkirtBot + 4.0,       // 84.4 mm (0.4 mm below Part 2 upper lock track at 84.8!)
+            ang - lugHalf,
+            ang + lugHalf,
+            10
+          )
+        );
+      }
+
+      addMergedCADMesh(g, outerGeos, matPLAOuter, { addXrayEdges: true, edgeAngle: 38 });
+      addMergedCADMesh(g, innerGeos, matPLAInner);
+
+      // Visual alignment dot (excluded from STL)
+      const dotGeo = new THREE.CylinderGeometry(1.5, 1.5, 0.7, 16);
+      dotGeo.rotateX(Math.PI * 0.5);
+      const dot = new THREE.Mesh(dotGeo, matAlignDot);
+      dot.position.set(0, yDeck - 4.0, Rbase - 0.05);
+      dot.userData.excludeFromSTL = true;
+      g.add(dot);
+    })();
+
+    // -------------------------------------------------------------------------
+    // PART 2: COMPACT OPEN-TOP BASE HOUSING + 8 BUILT-IN PLA SPRING FINS
+    //         STRICTLY NON-OVERLAPPING BOUNDARIES (CLEAN FOR SLICERS!)
+    // -------------------------------------------------------------------------
+    (function buildPart2() {
+      const g = parts.part2;
+      g.name = 'Part2_Compact_Base_SpringPLA';
+
+      const outerGeos = [];
+      const innerGeos = [];
+      const springGeos = [];
+
+      const rOut = SPEC.baseOuterR;       // 64.0 mm
+      const rIn = SPEC.baseInnerR;        // 61.2 mm
+      const yRimBot = SPEC.capPlateTopY;  // 5.0 mm
+      const yLouv0 = SPEC.louverBotY;     // 11.0 mm
+      const yLouv1 = SPEC.louverTopY;     // 44.0 mm
+      const yShelf0 = SPEC.shelfBotY;     // 44.0 mm
+      const yShelf1 = SPEC.shelfTopY;     // 48.0 mm
+      const yBay0 = SPEC.bayonetBotY;     // 80.4 mm
+      const yTop = SPEC.baseTopY;         // 88.4 mm
+
+      // 2A) Bottom Rim (Y = 5.0 .. 11.0) with 12×12 Rear Cable Exit Notch
+      const rearNotchHalf = Math.asin(6.0 / rOut);
+      outerGeos.push(
+        createSmoothHollowArcGeo(rIn, rOut, yRimBot, yLouv0, -Math.PI + rearNotchHalf, Math.PI - rearNotchHalf, 72)
+      );
+
+      // 3 Internal Bayonet Catch Lips inside bottom rim for Part 3 (Y = 8.0 .. 10.6)
+      for (let i = 0; i < 3; i++) {
+        const d0 = i * 120 + 40;
+        innerGeos.push(
+          createSmoothHollowArcGeo(
+            rIn - 2.0,
+            rIn,
+            yRimBot + 3.0,
+            yLouv0 - 0.4,
+            THREE.MathUtils.degToRad(d0),
+            THREE.MathUtils.degToRad(d0 + 22),
+            10
+          )
+        );
+      }
+
+      // 2B) 360° Angled Anti-Whistle Intake Louvers (Y = 11.0 .. 44.0)
+      const louverCount = 24;
+      const louverTwist = THREE.MathUtils.degToRad(14.0);
+      for (let i = 0; i < louverCount; i++) {
+        const degCenter = i * (360 / louverCount);
+        const isSpine = (i === 0 || i === 12);
+        const halfDeg = isSpine ? 4.8 : 2.7;
+        outerGeos.push(
+          createSmoothHollowArcGeo(
+            rIn,
+            rOut,
+            yLouv0,
+            yLouv1,
+            THREE.MathUtils.degToRad(degCenter - halfDeg),
+            THREE.MathUtils.degToRad(degCenter + halfDeg),
+            4,
+            isSpine ? 0 : louverTwist
+          )
+        );
+      }
+
+      // 2C) Upper Outer Cylindrical Wall — STOPS CLEANLY at Y = 80.4 (ZERO overlap with bayonet collar!)
+      outerGeos.push(createSmoothHollowArcGeo(rIn, rOut, yLouv1, yBay0, 0, Math.PI * 2, 84));
+
+      // 2D) Solid 4.0 mm Horizontal Fan Support Shelf (Y = 44.0 .. 48.0, stops cleanly at rIn = 61.2)
+      const shelfShape = new THREE.Shape();
+      shelfShape.absarc(0, 0, rIn, 0, Math.PI * 2, false);
+      const boreHole = new THREE.Path();
+      boreHole.absarc(0, 0, SPEC.intakeBoreR, 0, Math.PI * 2, true);
+      shelfShape.holes.push(boreHole);
+      shelfShape.holes.push(
+        createRoundedRectPath(SPEC.cableSlotW, SPEC.cableSlotD, 2.5, true, SPEC.cableSlotX, -SPEC.cableSlotZ)
+      );
+      innerGeos.push(extrudeHorizontal(shelfShape, yShelf0, yShelf1, 64));
+
+      // 2E) Wide-Open Top Square Socket Walls (82.6×82.6 mm, Y = 48.0 .. 86.0 — stops cleanly under top deck!)
+      const sock = SPEC.socketSize;
+      const sockFil = SPEC.socketFillet;
+      const wallSq = SPEC.socketWall;
+
+      const sqWallsShape = new THREE.Shape();
+      const sqOuterPath = createRoundedRectPath(sock + wallSq * 2, sock + wallSq * 2, sockFil + wallSq, false);
+      sqWallsShape.curves = sqOuterPath.curves;
+      sqWallsShape.currentPoint.copy(sqOuterPath.currentPoint);
+      sqWallsShape.holes.push(createRoundedRectPath(sock, sock, sockFil, true));
+      innerGeos.push(extrudeHorizontal(sqWallsShape, yShelf1, yTop - 2.4, 36));
+
+      // 2F) Flush Top Deck Cap over 4 Outer Crescents (Y = 86.0 .. 88.4, r_out = bayCoreIn 58.6 -> ZERO overlap!)
+      const topDeckShape = new THREE.Shape();
+      topDeckShape.absarc(0, 0, SPEC.bayCoreIn, 0, Math.PI * 2, false);
+      topDeckShape.holes.push(createRoundedRectPath(sock, sock, sockFil, true));
+      outerGeos.push(extrudeHorizontal(topDeckShape, yTop - 2.4, yTop, 64));
+
+      // 4 Internal Crescent Stiffening Webs (Y = 48.0 .. 80.4, r = 43.5 .. 61.2 -> ZERO overlap!)
+      for (let i = 0; i < 4; i++) {
+        const ang = i * (Math.PI * 0.5);
+        const webProf = [
+          [sock * 0.5 + wallSq, yShelf1],
+          [rIn, yShelf1],
+          [rIn, yBay0],
+          [sock * 0.5 + wallSq, yBay0],
+        ];
+        innerGeos.push(createRadialFinGeo(webProf, 2.2, ang));
+      }
+
+      // 2G) Stepped Bayonet Lock Collar (Y = 80.4 .. 88.4, ZERO overlap with lower wall or top deck!)
+      // Step transition ledge at Y = 80.4 .. 82.0 bridging r = bayCoreIn (58.6) to rIn (61.2)
+      outerGeos.push(createSmoothHollowArcGeo(SPEC.bayCoreIn, rIn, yBay0, yBay0 + 1.6, 0, Math.PI * 2, 72));
+      // Core collar cylinder (r = 58.6 .. 60.0, Y = 80.4 .. 88.4)
+      outerGeos.push(createSmoothHollowArcGeo(SPEC.bayCoreIn, SPEC.bayCoreOut, yBay0 + 1.6, yTop, 0, Math.PI * 2, 72));
+
+      // 3 External Bayonet Channel Tracks (r = 60.0 .. 61.6, Y = 80.4 .. 88.4)
+      for (let i = 0; i < 3; i++) {
+        const baseDeg = i * 120;
+        // Lower backstop blocks
+        innerGeos.push(
+          createSmoothHollowArcGeo(
+            SPEC.bayCoreOut,
+            SPEC.bayTrackOut,
+            yBay0 + 1.6,
+            yBay0 + 4.4, // 84.8 mm
+            THREE.MathUtils.degToRad(baseDeg + 28),
+            THREE.MathUtils.degToRad(baseDeg + 112),
+            16
+          )
+        );
+        // Upper locking overhang (Y = 84.8 .. 88.4 -> 0.4 mm clear above Part 1 lug top at 84.4!)
+        outerGeos.push(
+          createSmoothHollowArcGeo(
+            SPEC.bayCoreOut,
+            SPEC.bayTrackOut,
+            yBay0 + 4.4,
+            yTop,
+            THREE.MathUtils.degToRad(baseDeg + 28),
+            THREE.MathUtils.degToRad(baseDeg + 132),
+            20
+          )
+        );
+      }
+
+      // 2H) 8 BUILT-IN FLEXIBLE PLA SPRING FINS (2 per inner wall of 82.6×82.6 bay)
+      //     Replaces silicone/TPU — gentle 0.6 mm inward bow damps Delta vibration with pure PLA!
+      function createSpringArchGeo(height, width, thick, bow) {
+        const shape = new THREE.Shape();
+        const segs = 12;
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const y = u * height;
+          const x = Math.sin(u * Math.PI) * bow;
+          if (i === 0) shape.moveTo(x, y);
+          else shape.lineTo(x, y);
+        }
+        for (let i = segs; i >= 0; i--) {
+          const u = i / segs;
+          const y = u * height;
+          const x = Math.sin(u * Math.PI) * bow - thick;
+          shape.lineTo(x, y);
+        }
+        shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, curveSegments: 4 });
+        geo.translate(0, 0, -width * 0.5);
+        return geo;
+      }
+
+      const halfSq = sock * 0.5; // 41.3 mm
+      const springY0 = yShelf1 + 4.5;
+      const springH = 29.0;
+      const offsets = [-19.0, 19.0];
+
+      // 4 walls: +X, -X, +Z, -Z
+      for (let side = 0; side < 4; side++) {
+        offsets.forEach((off) => {
+          const fg = createSpringArchGeo(springH, 5.2, 0.85, 0.62);
+          // Arch bows toward +X originally; orient inward toward center (0, y, 0)
+          if (side === 0) { // +X wall -> bow toward -X
+            fg.rotateY(Math.PI);
+            fg.translate(halfSq, springY0, off);
+          } else if (side === 1) { // -X wall -> bow toward +X
+            fg.translate(-halfSq, springY0, off);
+          } else if (side === 2) { // +Z wall -> bow toward -Z
+            fg.rotateY(Math.PI * 0.5);
+            fg.translate(off, springY0, halfSq);
+          } else { // -Z wall -> bow toward +Z
+            fg.rotateY(-Math.PI * 0.5);
+            fg.translate(off, springY0, -halfSq);
+          }
+          springGeos.push(fg);
+        });
+      }
+
+      addMergedCADMesh(g, outerGeos, matPLAOuter, { addXrayEdges: true, edgeAngle: 38 });
+      addMergedCADMesh(g, innerGeos, matPLAInner);
+      // Printed as integral part of Part 2 PLA (colored orange in viewport so user can inspect easily)
+      addMergedCADMesh(g, springGeos, matPLASpring);
+
+      // Visual LED & alignment dot (excluded from STL)
+      const ledGeo = new THREE.CylinderGeometry(2.0, 2.0, 0.9, 20);
+      ledGeo.rotateX(Math.PI * 0.5);
+      const led = new THREE.Mesh(ledGeo, matLED);
+      led.position.set(0, (yLouv0 + yLouv1) * 0.5, rOut - 0.05);
+      led.userData.excludeFromSTL = true;
+      g.add(led);
+
+      const dotGeo = new THREE.CylinderGeometry(1.4, 1.4, 0.7, 16);
+      dotGeo.rotateX(Math.PI * 0.5);
+      const dot = new THREE.Mesh(dotGeo, matAlignDot);
+      dot.position.set(0, yBay0 - 3.0, rOut - 0.05);
+      dot.userData.excludeFromSTL = true;
+      g.add(dot);
+    })();
+
+    // -------------------------------------------------------------------------
+    // PART 3: TWIST-LOCK BOTTOM CAP + SMOOTH HOLLOW PARABOLIC CONE + 4 BUILT-IN PLA FEET
+    // -------------------------------------------------------------------------
+    (function buildPart3() {
+      const g = parts.part3;
+      g.name = 'Part3_Compact_BottomCap_PLA';
+
+      const capGeos = [];
+      const rOut = SPEC.baseOuterR;       // 64.0 mm
+      const rLockOut = SPEC.baseInnerR - 0.4; // 60.8 mm (+0.4 mm clear of Part 2!)
+      const rLockIn = rLockOut - 2.4;     // 58.4 mm
+      const yPlateBot = SPEC.feetH;       // 2.0 mm
+      const yPlateTop = SPEC.capPlateTopY; // 5.0 mm
+      const coneWall = 2.2;
+      const coneBaseR = 32.0;
+      const coneTopY = 38.0;
+
+      // Smooth Spline Profile for Hollow Parabolic Cone
+      const innerSpline = new THREE.SplineCurve([
+        new THREE.Vector2(0.0, coneTopY - coneWall),
+        new THREE.Vector2(coneBaseR * 0.25, coneTopY - coneWall - 4.0),
+        new THREE.Vector2(coneBaseR * 0.58, yPlateTop + 11.0),
+        new THREE.Vector2(coneBaseR - 1.2, yPlateBot),
+      ]).getPoints(16);
+
+      const outerSpline = new THREE.SplineCurve([
+        new THREE.Vector2(coneBaseR + 3.5, yPlateTop),
+        new THREE.Vector2(coneBaseR * 0.65, yPlateTop + 11.5),
+        new THREE.Vector2(coneBaseR * 0.28, coneTopY - 4.5),
+        new THREE.Vector2(0.0, coneTopY),
+      ]).getPoints(16);
+
+      const capPts = [
+        ...innerSpline,
+        new THREE.Vector2(rOut - 1.0, yPlateBot),
+        new THREE.Vector2(rOut, yPlateBot + 1.0),
+        new THREE.Vector2(rOut, yPlateTop),
+        new THREE.Vector2(rLockOut, yPlateTop),
+        new THREE.Vector2(rLockOut, yPlateTop + 5.5),
+        new THREE.Vector2(rLockIn, yPlateTop + 5.5),
+        new THREE.Vector2(rLockIn, yPlateTop),
+        ...outerSpline,
+      ];
+      capGeos.push(new THREE.LatheGeometry(capPts, 84));
+
+      // 3 Twist-Lock Lugs on Part 3 (clear of Part 2 inner catch lips)
+      for (let i = 0; i < 3; i++) {
+        const d0 = i * 120 + 44;
+        capGeos.push(
+          createSmoothHollowArcGeo(
+            rLockOut,
+            rLockOut + 1.5,
+            yPlateTop + 0.5,
+            yPlateTop + 2.6,
+            THREE.MathUtils.degToRad(d0),
+            THREE.MathUtils.degToRad(d0 + 14),
+            10
+          )
+        );
+      }
+
+      // 6 Thin Streamlined Radial Stator Fins (2.0 mm thick)
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        const finProf = [
+          [coneBaseR * 0.30, yPlateTop + 18.0],
+          [coneBaseR * 0.72, yPlateTop + 3.5],
+          [rLockIn, yPlateTop],
+          [rLockIn, yPlateTop + 8.5],
+          [coneBaseR * 0.68, yPlateTop + 14.0],
+          [coneBaseR * 0.25, coneTopY - 6.0],
+        ];
+        capGeos.push(createRadialFinGeo(finProf, 2.0, ang));
+      }
+
+      // 4 BUILT-IN 45° CHAMFERED PLA FEET (Y = 0.0 .. 2.0 mm, PRINTED DIRECTLY ON PART 3!)
+      const footR = rOut * 0.74;
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2 + Math.PI / 4;
+        const footGeo = new THREE.CylinderGeometry(8.2, 6.2, SPEC.feetH, 24);
+        footGeo.translate(Math.sin(ang) * footR, SPEC.feetH * 0.5, Math.cos(ang) * footR);
+        capGeos.push(footGeo);
+      }
+
+      addMergedCADMesh(g, capGeos, matPLAInner);
+    })();
+
+    // -------------------------------------------------------------------------
+    // REAL REFERENCE DELTA FFB0812EHE FAN (82 × 82 × 38 mm, 3-BLADE, UNSCALED!)
+    // -------------------------------------------------------------------------
+    (function buildDeltaFan() {
+      const g = parts.fan;
+      g.name = 'Delta_FFB0812EHE_82x82x38';
+
+      const S = SPEC.fanSize;
+      const H = SPEC.fanHeight;
+      const boreR = SPEC.fanBoreR;
+      const hubR = SPEC.fanHubR;
+      const halfP = SPEC.fanPitch * 0.5;
+      const y0 = SPEC.fanBotY;
+      const y1 = SPEC.fanTopY;
+
+      const frameGeos = [];
+      const sh = new THREE.Shape();
+      const outer = createRoundedRectPath(S, S, 3.8, false);
+      sh.curves = outer.curves;
+      sh.currentPoint.copy(outer.currentPoint);
+
+      const bore = new THREE.Path();
+      bore.absarc(0, 0, boreR, 0, Math.PI * 2, true);
+      sh.holes.push(bore);
+
+      [[-halfP, -halfP], [halfP, -halfP], [halfP, halfP], [-halfP, halfP]].forEach(([cx, cy]) => {
+        const h = new THREE.Path();
+        h.absarc(cx, cy, SPEC.fanHoleR, 0, Math.PI * 2, true);
+        sh.holes.push(h);
+      });
+      frameGeos.push(extrudeHorizontal(sh, y0, y1, 56));
+
+      const statorHub = new THREE.CylinderGeometry(hubR, hubR, 4.8, 48);
+      statorHub.translate(0, y0 + 2.6, 0);
+      frameGeos.push(statorHub);
+
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI * 2) / 3 + Math.PI / 6;
+        const rMid = (boreR + hubR) * 0.5;
+        const strut = new THREE.BoxGeometry(3.6, 4.0, boreR - hubR + 1.5);
+        strut.rotateY(ang);
+        strut.translate(Math.sin(ang) * rMid, y0 + 2.5, Math.cos(ang) * rMid);
+        frameGeos.push(strut);
+      }
+
+      addMergedCADMesh(g, frameGeos, matFanFrame, { excludeSTL: true });
+
+      // Spinning 3-Blade Impeller
+      fanRotorGroup = new THREE.Group();
+      fanRotorGroup.position.set(0, y0 + H * 0.54, 0);
+      g.add(fanRotorGroup);
+
+      const rotorHubH = H * 0.72;
+      const hubMesh = new THREE.Mesh(new THREE.CylinderGeometry(hubR, hubR * 1.02, rotorHubH, 48), matFanFrame);
+      hubMesh.castShadow = true;
+      hubMesh.userData.excludeFromSTL = true;
+      fanRotorGroup.add(hubMesh);
+
+      const stickerMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(hubR * 0.88, hubR * 0.88, 0.4, 48),
+        [matFanFrame, matDeltaSticker, matFanFrame]
+      );
+      stickerMesh.position.y = rotorHubH * 0.5 + 0.15;
+      stickerMesh.userData.excludeFromSTL = true;
+      fanRotorGroup.add(stickerMesh);
+
+      const bladeLen = boreR - hubR - 1.1;
+      const bladeShape = new THREE.Shape();
+      bladeShape.moveTo(0, -3.2);
+      bladeShape.bezierCurveTo(bladeLen * 0.22, -5.0, bladeLen * 0.68, -8.0, bladeLen, -5.2);
+      bladeShape.bezierCurveTo(bladeLen + 1.5, -1.0, bladeLen + 1.0, 4.5, bladeLen - 1.2, 8.0);
+      bladeShape.bezierCurveTo(bladeLen * 0.66, 6.2, bladeLen * 0.22, 3.8, 0, 3.2);
+      bladeShape.closePath();
+
+      const bladeGeos = [];
+      for (let i = 0; i < 3; i++) {
+        const bg = new THREE.ExtrudeGeometry(bladeShape, {
+          depth: 2.2,
+          bevelEnabled: true,
+          bevelThickness: 0.22,
+          bevelSize: 0.22,
+          bevelSegments: 2,
+          curveSegments: 14,
+        });
+        bg.center();
+        bg.rotateX(THREE.MathUtils.degToRad(88));
+        bg.rotateZ(THREE.MathUtils.degToRad(-5));
+        bg.translate(hubR + bladeLen * 0.5, 0, 0);
+        bg.rotateY((i / 3) * Math.PI * 2);
+        bladeGeos.push(bg);
+      }
+      addMergedCADMesh(fanRotorGroup, bladeGeos, matFanBlade, { excludeSTL: true });
+
+      // 3-Wire Cable + White 3-Pin Connector through Back-Right Corner Slot -> Rear Bottom Notch
+      function addCableWire(offsetX, offsetZ, mat) {
+        const cx = SPEC.cableSlotX;
+        const cz = SPEC.cableSlotZ;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(14 + offsetX, y0 + 2.2, -14 + offsetZ),
+          new THREE.Vector3(cx + offsetX, y0 + 2.0, cz + offsetZ),
+          new THREE.Vector3(cx + offsetX, SPEC.shelfBotY - 4.0, cz + offsetZ),
+          new THREE.Vector3(22 + offsetX, 24.0, -48.0 + offsetZ),
+          new THREE.Vector3(offsetX, 9.2, -55.0 + offsetZ),
+          new THREE.Vector3(offsetX, 8.2, -(SPEC.baseOuterR + 10.0)),
+          new THREE.Vector3(offsetX, 4.8, -(SPEC.baseOuterR + 28.0)),
+          new THREE.Vector3(offsetX, 4.2, -(SPEC.baseOuterR + 44.0)),
+        ]);
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 44, 0.85, 8, false), mat);
+        mesh.userData.excludeFromSTL = true;
+        g.add(mesh);
+      }
+      addCableWire(-1.6, 0.0, matWireBlack);
+      addCableWire(0.0, 0.2, matWireRed);
+      addCableWire(1.6, 0.0, matWireBlue);
+
+      const plugBody = new THREE.Mesh(new THREE.BoxGeometry(9.0, 5.2, 11.0), matConnector);
+      plugBody.position.set(0, 4.2, -(SPEC.baseOuterR + 49.0));
+      plugBody.castShadow = true;
+      plugBody.userData.excludeFromSTL = true;
+      g.add(plugBody);
+    })();
+
+    // =========================================================================
+    // 6. ANIMATED 3D COANDA AIRFLOW SIMULATION
+    // =========================================================================
+    const airflowGroup = new THREE.Group();
+    airflowGroup.visible = false;
+    scene.add(airflowGroup);
+
+    function createGlowDotTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grad.addColorStop(0.0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.32, 'rgba(56,189,248,0.94)');
+      grad.addColorStop(0.7, 'rgba(2,132,199,0.42)');
+      grad.addColorStop(1.0, 'rgba(2,132,199,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const P_COUNT = 440;
+    const pPos = new Float32Array(P_COUNT * 3);
+    const pCol = new Float32Array(P_COUNT * 3);
+    const pList = [];
+
+    const cIntake = new THREE.Color(0x0284c7);
+    const cPlenum = new THREE.Color(0x0ea5e9);
+    const cRing = new THREE.Color(0x06b6d4);
+    const cJet = new THREE.Color(0x38bdf8);
+
+    const activeArcStart = THREE.MathUtils.degToRad(-56);
+    const activeArcEnd = THREE.MathUtils.degToRad(236);
+
+    for (let i = 0; i < P_COUNT; i++) {
+      let stage = 'jet';
+      if (i < 105) stage = 'intake';
+      else if (i < 195) stage = 'plenum';
+      else if (i < 300) stage = 'ring';
+
+      const activeAng = THREE.MathUtils.lerp(activeArcStart, activeArcEnd, Math.random());
+      pList.push({
+        stage,
+        t: Math.random(),
+        speed: 0.50 + Math.random() * 0.34,
+        ang: stage === 'jet' ? activeAng : Math.random() * Math.PI * 2,
+        side: i % 2 === 0 ? 1 : -1,
+        rFrac: Math.random(),
+        yFrac: Math.random(),
+      });
+
+      const col = stage === 'intake' ? cIntake : stage === 'plenum' ? cPlenum : stage === 'ring' ? cRing : cJet;
+      pCol[i * 3] = col.r;
+      pCol[i * 3 + 1] = col.g;
+      pCol[i * 3 + 2] = col.b;
+    }
+
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    particleGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+
+    airflowGroup.add(
+      new THREE.Points(
+        particleGeo,
+        new THREE.PointsMaterial({
+          size: 9.5,
+          map: createGlowDotTexture(),
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+        })
+      )
+    );
+
+    const streamlineGroup = new THREE.Group();
+    airflowGroup.add(streamlineGroup);
+    const streamlineMeshes = [];
+    {
+      const rSlit = SPEC.ringInnerR - 0.9;
+      for (let i = 0; i < 7; i++) {
+        const u = i / 6;
+        const ang = THREE.MathUtils.lerp(THREE.MathUtils.degToRad(-40), THREE.MathUtils.degToRad(220), u);
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(Math.cos(ang) * rSlit, SPEC.ringCenterY + Math.sin(ang) * rSlit, SPEC.zSlit),
+          new THREE.Vector3(Math.cos(ang) * (rSlit + 5), SPEC.ringCenterY + Math.sin(ang) * (rSlit + 5), 40),
+          new THREE.Vector3(Math.cos(ang) * (rSlit + 13), SPEC.ringCenterY + Math.sin(ang) * (rSlit + 13), 130),
+          new THREE.Vector3(Math.cos(ang) * (rSlit + 22), SPEC.ringCenterY + Math.sin(ang) * (rSlit + 22), 235),
+        ]);
+        const mat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.22, depthWrite: false });
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.8, 6, false), mat);
+        streamlineGroup.add(mesh);
+        streamlineMeshes.push({ mesh, phase: i * 0.85 });
+      }
+    }
+
+    function updateAirflow(dt, elapsed) {
+      const targetW = state.airflowOn ? 28.0 : 0.0;
+      state.fanAngularSpeed += (targetW - state.fanAngularSpeed) * Math.min(1, dt * 4.2);
+      if (state.fanAngularSpeed > 0.02) {
+        fanRotorGroup.rotation.y -= state.fanAngularSpeed * dt;
+      }
+
+      if (state.airflowOn) {
+        matLED.color.setHex(0x38bdf8);
+        matLED.emissive.setHex(0x0ea5e9);
+        matLED.emissiveIntensity = 1.5 + Math.sin(elapsed * 5.0) * 0.25;
+      } else {
+        matLED.color.setHex(0x94a3b8);
+        matLED.emissive.setHex(0x000000);
+        matLED.emissiveIntensity = 0;
+      }
+
+      airflowGroup.visible = state.airflowOn;
+      if (!state.airflowOn) return;
+
+      const lift1 = parts.part1.position.y;
+      const lift2 = parts.part2.position.y;
+      const liftFan = parts.fan.position.y;
+      const cy = SPEC.ringCenterY + lift1;
+      const rMid = (SPEC.ringInnerR + SPEC.ringOuterR) * 0.5 + 1.0;
+
+      streamlineGroup.position.y = lift1;
+      streamlineMeshes.forEach((s) => {
+        s.mesh.material.opacity = 0.14 + 0.12 * (0.5 + 0.5 * Math.sin(elapsed * 5.6 - s.phase));
+      });
+
+      const posAttr = particleGeo.attributes.position;
+      for (let i = 0; i < P_COUNT; i++) {
+        const p = pList[i];
+        p.t = (p.t + dt * p.speed) % 1.0;
+        const t = p.t;
+        let x = 0, y = 0, z = 0;
+
+        if (p.stage === 'intake') {
+          if (t < 0.50) {
+            const k = t / 0.50;
+            const r = THREE.MathUtils.lerp(SPEC.baseOuterR + 42, 34.0, k);
+            y = lift2 + SPEC.louverBotY + 3 + p.yFrac * 26 - Math.sin(k * Math.PI) * 4;
+            x = Math.sin(p.ang) * r;
+            z = Math.cos(p.ang) * r;
+          } else {
+            const k = (t - 0.50) / 0.50;
+            const r = THREE.MathUtils.lerp(34.0, 16.0 + p.rFrac * 18.0, k);
+            y = THREE.MathUtils.lerp(lift2 + 20 + p.yFrac * 14, liftFan + SPEC.fanTopY, k);
+            const swirl = p.ang + k * 2.4;
+            x = Math.sin(swirl) * r;
+            z = Math.cos(swirl) * r;
+          }
+        } else if (p.stage === 'plenum') {
+          const yStart = liftFan + SPEC.fanTopY;
+          const yArchHit = cy - SPEC.ringInnerR - 3.0;
+          const yOut = cy - SPEC.ringInnerR * 0.72;
+          if (t < 0.55) {
+            const k = t / 0.55;
+            y = THREE.MathUtils.lerp(yStart, yArchHit, k);
+            x = p.side * THREE.MathUtils.lerp(4 + p.rFrac * 26, 14 + p.rFrac * 28, k * k);
+          } else {
+            const k = (t - 0.55) / 0.45;
+            y = THREE.MathUtils.lerp(yArchHit, yOut, k);
+            x = p.side * THREE.MathUtils.lerp(14 + p.rFrac * 28, rMid * 0.78, k);
+          }
+          const maxZ = THREE.MathUtils.lerp(SPEC.fanBoreR * 0.80, SPEC.ringHalfD * 0.66, t);
+          z = Math.sin(p.ang) * maxZ * (0.25 + 0.75 * p.rFrac);
+        } else if (p.stage === 'ring') {
+          const phiStart = p.side > 0 ? -Math.PI * 0.28 : -Math.PI * 0.72;
+          const phi = THREE.MathUtils.lerp(phiStart, Math.PI * 0.5, t);
+          const r = rMid + (p.rFrac - 0.5) * 11.0;
+          x = Math.cos(phi) * r;
+          y = cy + Math.sin(phi) * r;
+          z = (p.yFrac - 0.5) * (SPEC.ringHalfD * 1.12);
+        } else {
+          if (p.rFrac > 0.30) {
+            const rSlit = SPEC.ringInnerR - 0.9 + (p.rFrac - 0.30) * 2.5;
+            const flare = t < 0.14 ? (t / 0.14) * 7.0 : 7.0 + (t - 0.14) * 22.0;
+            const r = rSlit + flare;
+            x = Math.cos(p.ang) * r;
+            y = cy + Math.sin(p.ang) * r;
+            z = THREE.MathUtils.lerp(SPEC.zSlit, 255, t);
+          } else {
+            const rEnt = (p.rFrac / 0.30) * (SPEC.ringInnerR - 7) * (1 + t * 0.24);
+            x = Math.cos(p.ang) * rEnt + Math.sin(elapsed * 2.5 + p.ang) * t * 2.8;
+            y = cy + Math.sin(p.ang) * rEnt + Math.cos(elapsed * 2.2 + p.ang) * t * 2.8;
+            z = THREE.MathUtils.lerp(-65, 230, t);
+          }
+        }
+        posAttr.setXYZ(i, x, y, z);
+      }
+      posAttr.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 7. VIEW MODES, CUTAWAY, EXPLODE & 3-STEP INSTALL GUIDE
+    // =========================================================================
+    const cutawayBox = document.getElementById('cutaway-slider-box');
+    const cutawaySlider = document.getElementById('cutaway-slider');
+    const cutawayLabel = document.getElementById('cutaway-slider-label');
+    const cutawayValue = document.getElementById('cutaway-value');
+
+    function updateCutawayConstant(mm) {
+      state.cutOffset = mm;
+      clipFrontPlane.constant = mm;
+      clipSidePlane.constant = mm;
+      cutawaySlider.value = mm;
+      cutawayValue.textContent = `${mm > 0 ? '+' : ''}${mm} มม.`;
+      markShadowDirty();
+    }
+
+    function applyViewMode(mode, moveCamera = true) {
+      state.viewMode = mode;
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const active = btn.dataset.mode === mode;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      const isCut = mode === 'frontCut' || mode === 'sideCut';
+      const activePlanes = mode === 'frontCut' ? [clipFrontPlane] : mode === 'sideCut' ? [clipSidePlane] : [];
+      cadCutUniforms.uCutActive.value = isCut ? 1.0 : 0.0;
+
+      if (isCut) {
+        cutawayBox.classList.remove('hidden');
+        if (mode === 'frontCut') {
+          cutawayLabel.textContent = 'ตำแหน่งระนาบผ่าหน้า (แกน Z)';
+          cutawaySlider.min = -65;
+          cutawaySlider.max = 65;
+        } else {
+          cutawayLabel.textContent = 'ตำแหน่งระนาบผ่าข้าง (แกน X)';
+          cutawaySlider.min = -80;
+          cutawaySlider.max = 80;
+        }
+        updateCutawayConstant(0);
+      } else {
+        cutawayBox.classList.add('hidden');
+      }
+
+      clippedMaterials.forEach((m) => {
+        m.clippingPlanes = activePlanes;
+        m.side = (isCut || mode === 'xray') ? THREE.DoubleSide : THREE.FrontSide;
+        m.needsUpdate = true;
+      });
+
+      xrayOuterMaterials.forEach((m) => {
+        m.transparent = mode === 'xray';
+        m.opacity = mode === 'xray' ? 0.22 : 1.0;
+        m.depthWrite = mode !== 'xray';
+        m.needsUpdate = true;
+      });
+
+      xrayInnerMaterials.forEach((m) => {
+        m.transparent = mode === 'xray';
+        m.opacity = mode === 'xray' ? 0.62 : 1.0;
+        m.depthWrite = true;
+        m.needsUpdate = true;
+      });
+
+      xrayEdgeLines.forEach((line) => {
+        line.visible = (mode === 'xray');
+      });
+
+      markShadowDirty();
+
+      if (moveCamera && !state.guideActive) {
+        if (mode === 'frontCut') {
+          animateCameraTo(new THREE.Vector3(18, 146, 360), new THREE.Vector3(0, 132, 0));
+          showToast('ผ่าหน้า (Z=0): รอยต่อ Part 1–2 เคลียร์จุดทับซ้อน + ช่อง Coanda ไร้ 3 เหลี่ยม');
+        } else if (mode === 'sideCut') {
+          animateCameraTo(new THREE.Vector3(350, 150, 48), new THREE.Vector3(0, 134, 0));
+          showToast('ผ่าข้าง (X=0): บ่าซีล PLA ครอบขอบพัดลมพอดี เผื่อระยะพิมพ์ 0.2–0.4 มม.');
+        } else if (mode === 'xray') {
+          animateCameraTo(new THREE.Vector3(230, 185, 320), new THREE.Vector3(0, 128, 0));
+          showToast('โปร่งแสง: เห็น 8 ครีบสปริง PLA (สีส้ม) และท่อลมเปิดโล่งทั้งวง');
+        }
+      }
+    }
+
+    function syncPartCheckboxes() {
+      parts.part1.visible = document.getElementById('toggle-part1').checked;
+      parts.fan.visible = document.getElementById('toggle-fan').checked;
+      parts.part2.visible = document.getElementById('toggle-part2').checked;
+      parts.part3.visible = document.getElementById('toggle-part3').checked;
+      markShadowDirty();
+    }
+
+    function applyExplode(t) {
+      state.explode = THREE.MathUtils.clamp(t, 0, 1);
+
+      const twistPhase = THREE.MathUtils.smoothstep(state.explode, 0.0, 0.22);
+      parts.part1.rotation.y = THREE.MathUtils.degToRad(-20.0 * twistPhase);
+
+      const lift = THREE.MathUtils.smoothstep(state.explode, 0.20, 1.0);
+      parts.part3.position.y = 0.0;
+      parts.part2.position.y = lift * 66.0;
+      parts.fan.position.y = lift * 140.0;
+      parts.part1.position.y = lift * 195.0;
+      markShadowDirty();
+
+      const pct = Math.round(state.explode * 100);
+      document.getElementById('explode-slider').value = pct;
+      document.getElementById('explode-value').textContent = `${pct}%`;
+
+      const stageEl = document.getElementById('explode-stage-text');
+      const quickLbl = document.getElementById('quick-explode-label');
+      if (pct === 0) {
+        stageEl.textContent = 'ประกอบล็อกสนิท 20° พร้อมใช้งาน (ไม่ใช้น็อต/ยาง)';
+        quickLbl.textContent = 'แยกชิ้น';
+      } else if (pct <= 22) {
+        stageEl.textContent = 'บิดหัวลมทวนเข็ม 20° ปลดเขี้ยวล็อก 3 จุด...';
+        quickLbl.textContent = 'ประกอบกลับ';
+      } else if (pct < 95) {
+        stageEl.textContent = 'กำลังแยกชิ้นส่วน 3 ชิ้นพิมพ์ + พัดลม Delta';
+        quickLbl.textContent = 'ประกอบกลับ';
+      } else {
+        stageEl.textContent = 'แยกครบ (Part 1 ห่วงลม · พัดลม Delta · Part 2 ฐาน · Part 3 ฝาล่าง)';
+        quickLbl.textContent = 'ประกอบกลับ';
+      }
+    }
+
+    // 3-Step Single-Material Assembly Guide
+    const GUIDE_STEPS = [
+      {
+        title: 'ขั้นที่ 1: ฐานหลักเปิดช่อง 82.6×82.6 มม. พร้อม 8 ครีบสปริง PLA',
+        desc: 'ฐาน Part 2 เปิดโล่งถึงขอบบน (Y=88.4 มม.) ด้านในมีครีบสปริง PLA โค้งบาง 8 จุด (สีส้ม) ช่วยประคองลดสั่นแทนซิลิโคน และร่องร้อยสาย 11×8 มม. มุมหลังขวา',
+        duration: 4.4,
+        camPos: new THREE.Vector3(128, 192, 148),
+        camTarget: new THREE.Vector3(0, 68, 0),
+      },
+      {
+        title: 'ขั้นที่ 2: ร้อยปลั๊ก 3-Pin ลงร่อง แล้วหย่อน Delta 82×82×38 ลงตรงๆ',
+        desc: 'หย่อนสายไฟลงร่องมุมหลังขวาโดยไม่ต้องตัดสาย จากนั้นกดพัดลม Delta ลงตรงๆ ให้ครีบสปริง PLA ทั้ง 4 ด้านโอบประคองกรอบพัดลมไว้แน่นพอดี',
+        duration: 4.8,
+        camPos: new THREE.Vector3(145, 200, 165),
+        camTarget: new THREE.Vector3(0, 82, 0),
+      },
+      {
+        title: 'ขั้นที่ 3: สวมห่วงลมให้บ่าซีล PLA ครอบพัดลม แล้วบิดล็อก 20°',
+        desc: 'วางห่วงลม Part 1 ลงตรงเขี้ยวล็อก บ่าซีลวงกลม Ø76 มม. ใต้คอจะครอบขอบพัดลมพอดี แล้วบิดตามเข็ม 20° ล็อกแน่นพร้อมใช้งานโดยไม่ต้องใช้น็อตหรือยาง',
+        duration: 5.2,
+        camPos: new THREE.Vector3(230, 192, 315),
+        camTarget: new THREE.Vector3(0, 130, 0),
+      }
+    ];
+
+    const guideCard = document.getElementById('guide-card');
+    const guideBtn = document.getElementById('btn-install-guide');
+    const guidePlayLabel = document.getElementById('guide-play-label');
+
+    function easeOutCubic(x) {
+      const c = THREE.MathUtils.clamp(x, 0, 1);
+      return 1 - Math.pow(1 - c, 3);
+    }
+
+    function renderGuideFrame() {
+      if (!state.guideActive) return;
+      const s = state.guideStep;
+      const t = state.guideStepClock;
+
+      parts.part3.visible = true;
+      parts.part2.visible = true;
+      parts.part3.position.y = 0;
+      parts.part2.position.y = 0;
+      parts.part1.rotation.y = 0;
+
+      if (s === 0) {
+        parts.fan.visible = false;
+        parts.part1.visible = false;
+      } else if (s === 1) {
+        parts.fan.visible = true;
+        parts.part1.visible = false;
+        const drop = easeOutCubic(t / 2.0);
+        parts.fan.position.y = (1 - drop) * 98.0;
+      } else if (s === 2) {
+        parts.fan.visible = true;
+        parts.part1.visible = true;
+        parts.fan.position.y = 0;
+        const drop = easeOutCubic(t / 1.75);
+        const twist = easeOutCubic((t - 1.90) / 1.20);
+        parts.part1.position.y = (1 - drop) * 96.0;
+        parts.part1.rotation.y = THREE.MathUtils.degToRad(20.0 * (1 - twist));
+      }
+      markShadowDirty();
+    }
+
+    function setGuideStep(stepIdx, moveCam = true) {
+      state.guideStep = THREE.MathUtils.clamp(stepIdx, 0, GUIDE_STEPS.length - 1);
+      state.guideStepClock = 0;
+
+      const info = GUIDE_STEPS[state.guideStep];
+      document.getElementById('guide-step-badge').textContent = String(state.guideStep + 1);
+      document.getElementById('guide-step-title').textContent = info.title;
+      document.getElementById('guide-step-desc').textContent = info.desc;
+
+      document.querySelectorAll('.guide-dot').forEach((dot) => {
+        const idx = Number(dot.dataset.step);
+        const active = idx === state.guideStep;
+        const done = idx < state.guideStep;
+        dot.className = 'guide-dot w-6 h-6 rounded-full text-[11px] font-semibold transition-all ' + (
+          active ? 'bg-orange-500 text-white shadow-sm scale-105'
+            : done ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
+              : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+        );
+      });
+
+      if (moveCam) animateCameraTo(info.camPos, info.camTarget, 700);
+      renderGuideFrame();
+    }
+
+    function openInstallGuide() {
+      state.guideActive = true;
+      state.guidePlaying = true;
+      state.explodeTarget = null;
+      applyExplode(0);
+      if (state.viewMode !== 'solid') applyViewMode('solid', false);
+
+      guideCard.classList.remove('hidden');
+      guideBtn.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-200/80');
+      guideBtn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-md');
+      guidePlayLabel.textContent = 'หยุด';
+
+      if (window.innerWidth < 1024 && state.panelOpen) {
+        state.panelOpen = false;
+        syncPanel();
+      }
+      setGuideStep(0, true);
+    }
+
+    function closeInstallGuide() {
+      if (!state.guideActive) return;
+      state.guideActive = false;
+      guideCard.classList.add('hidden');
+      guideBtn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200/80');
+      guideBtn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-md');
+
+      syncPartCheckboxes();
+      applyExplode(0);
+      animateCameraTo(new THREE.Vector3(240, 192, 335), new THREE.Vector3(0, 128, 0), 650);
+    }
+
+    // =========================================================================
+    // 8. CAMERA PRESETS & BINARY .STL EXPORTER (EXACT MM, Z-UP)
+    // =========================================================================
+    function animateCameraTo(targetPos, targetLook, duration = 580) {
+      state.cameraAnim = {
+        startPos: camera.position.clone(),
+        endPos: targetPos.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: targetLook.clone(),
+        startTime: performance.now(),
+        duration,
+      };
+    }
+
+    function applyCameraPreset(preset) {
+      if (state.guideActive) closeInstallGuide();
+
+      if (preset === 'overview') {
+        const yOff = state.explode * 95;
+        animateCameraTo(
+          new THREE.Vector3(240 + state.explode * 110, 192 + yOff, 335 + state.explode * 150),
+          new THREE.Vector3(0, 128 + yOff, 0)
+        );
+      } else if (preset === 'neckY') {
+        applyViewMode('frontCut', false);
+        const yNeck = 122 + parts.part1.position.y;
+        animateCameraTo(new THREE.Vector3(14, yNeck + 8, 210), new THREE.Vector3(0, yNeck - 4, 0));
+        showToast('ซูมคอเชื่อม Y-เปิดโล่ง: ผนังห่วงลมชั้นเดียว 2.4 มม. แบ่งลม 50/50');
+      } else if (preset === 'springBay') {
+        if (state.viewMode !== 'frontCut' && state.viewMode !== 'xray') applyViewMode('xray', false);
+        const bayY = 72 + parts.part2.position.y;
+        animateCameraTo(new THREE.Vector3(110, bayY + 88, 165), new THREE.Vector3(0, bayY, 0));
+        showToast('ซูม 8 ครีบสปริง PLA (สีส้ม): พิมพ์ติดฐาน ลดแรงสั่นแทนยางซิลิโคน');
+      } else if (preset === 'coandaSlot') {
+        applyViewMode('sideCut', false);
+        const topY = SPEC.ringCenterY + SPEC.ringInnerR + 8 + parts.part1.position.y;
+        animateCameraTo(new THREE.Vector3(165, topY + 6, 30), new THREE.Vector3(0, topY - 4, -4));
+        showToast('ซูมช่อง Coanda: เปิดกว้าง 1.8 มม. ช่วงบน 292° และปิดซีลช่วงล่าง ±34°');
+      }
+    }
+
+    let lastTap = 0;
+    renderer.domElement.addEventListener('dblclick', () => applyCameraPreset('overview'));
+    renderer.domElement.addEventListener('touchend', (e) => {
+      if (e.touches.length > 0) return;
+      const now = Date.now();
+      if (now - lastTap < 280) applyCameraPreset('overview');
+      lastTap = now;
+    });
+
+    function buildPrintableClone(sourceGroup) {
+      const exportGroup = new THREE.Group();
+      sourceGroup.children.forEach((child) => {
+        if (child.isMesh && !child.userData.excludeFromSTL) {
+          exportGroup.add(child.clone());
+        }
+      });
+      exportGroup.rotation.x = Math.PI * 0.5;
+      exportGroup.updateMatrixWorld(true);
+
+      const box = new THREE.Box3().setFromObject(exportGroup);
+      if (isFinite(box.min.z)) {
+        exportGroup.position.z -= box.min.z;
+        exportGroup.updateMatrixWorld(true);
+      }
+      return exportGroup;
+    }
+
+    function downloadSTL(exportRoot, filename, label) {
+      try {
+        const exporter = new STLExporter();
+        const binary = exporter.parse(exportRoot, { binary: true });
+        const blob = new Blob([binary], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast(`ดาวน์โหลด ${label} (${filename}) เรียบร้อยแล้ว`);
+      } catch (err) {
+        console.error(err);
+        showToast('เกิดข้อผิดพลาดระหว่างสร้างไฟล์ .STL');
+      }
+    }
+
+    function handleSTLExport(type) {
+      if (type === 'part1') {
+        downloadSTL(buildPrintableClone(parts.part1), 'part1_compact_airloop_pla.stl', 'Part 1: ห่วงลม + คอ Y');
+      } else if (type === 'part2') {
+        downloadSTL(buildPrintableClone(parts.part2), 'part2_compact_base_spring_pla.stl', 'Part 2: ฐาน + 8 ครีบสปริง');
+      } else if (type === 'part3') {
+        downloadSTL(buildPrintableClone(parts.part3), 'part3_compact_bottom_cap_pla.stl', 'Part 3: ฝาล่าง + กรวย + ขา');
+      } else if (type === 'allBed') {
+        const plate = new THREE.Group();
+        const p1 = buildPrintableClone(parts.part1);
+        const p2 = buildPrintableClone(parts.part2);
+        const p3 = buildPrintableClone(parts.part3);
+        p1.position.set(0, -78, 0);
+        p2.position.set(-72, 72, 0);
+        p3.position.set(72, 72, 0);
+        plate.add(p1, p2, p3);
+        plate.updateMatrixWorld(true);
+        downloadSTL(plate, 'delta82_compact_3parts_pla_z0.stl', 'รวม 3 ชิ้นพิมพ์ (Z=0)');
+      }
+    }
+
+    // =========================================================================
+    // 9. UI BINDINGS & AUTO-ROTATE
+    // =========================================================================
+    const controlPanel = document.getElementById('control-panel');
+    const panelToggleLabel = document.getElementById('panel-toggle-label');
+
+    function syncPanel() {
+      if (state.panelOpen) {
+        controlPanel.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+        controlPanel.classList.add('opacity-100', 'scale-100');
+        panelToggleLabel.textContent = 'ซ่อน';
+      } else {
+        controlPanel.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+        controlPanel.classList.remove('opacity-100', 'scale-100');
+        panelToggleLabel.textContent = 'เครื่องมือ';
+      }
+    }
+    syncPanel();
+
+    function setAutoRotate(enabled) {
+      state.autoRotate = enabled;
+      controls.autoRotate = enabled;
+      const dot = document.getElementById('autorotate-dot');
+      dot.classList.toggle('bg-orange-500', enabled);
+      dot.classList.toggle('bg-slate-300', !enabled);
+    }
+
+    document.getElementById('btn-autorotate').addEventListener('click', () => setAutoRotate(!state.autoRotate));
+    document.getElementById('panel-toggle-btn').addEventListener('click', () => {
+      state.panelOpen = !state.panelOpen;
+      syncPanel();
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyViewMode(btn.dataset.mode, true));
+    });
+
+    cutawaySlider.addEventListener('input', (e) => updateCutawayConstant(Number(e.target.value)));
+    document.getElementById('cutaway-reset-btn').addEventListener('click', () => updateCutawayConstant(0));
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+    });
+
+    const airflowBtn = document.getElementById('btn-airflow');
+    const airflowIcon = document.getElementById('airflow-icon');
+    airflowBtn.addEventListener('click', () => {
+      if (state.guideActive) closeInstallGuide();
+      state.airflowOn = !state.airflowOn;
+      airflowIcon.classList.toggle('spin-active', state.airflowOn);
+      airflowBtn.classList.toggle('bg-sky-500', state.airflowOn);
+      airflowBtn.classList.toggle('text-white', state.airflowOn);
+      airflowBtn.classList.toggle('hover:bg-sky-600', state.airflowOn);
+      airflowBtn.classList.toggle('shadow-md', state.airflowOn);
+      airflowBtn.classList.toggle('bg-slate-100', !state.airflowOn);
+      airflowBtn.classList.toggle('text-slate-700', !state.airflowOn);
+      airflowBtn.classList.toggle('hover:bg-sky-50', !state.airflowOn);
+    });
+
+    guideBtn.addEventListener('click', () => {
+      if (state.guideActive) closeInstallGuide();
+      else openInstallGuide();
+    });
+    document.getElementById('guide-close-btn').addEventListener('click', closeInstallGuide);
+    document.getElementById('guide-prev-btn').addEventListener('click', () => {
+      setGuideStep((state.guideStep + GUIDE_STEPS.length - 1) % GUIDE_STEPS.length, true);
+    });
+    document.getElementById('guide-next-btn').addEventListener('click', () => {
+      setGuideStep((state.guideStep + 1) % GUIDE_STEPS.length, true);
+    });
+    document.getElementById('guide-play-btn').addEventListener('click', () => {
+      state.guidePlaying = !state.guidePlaying;
+      guidePlayLabel.textContent = state.guidePlaying ? 'หยุด' : 'เล่นต่อ';
+    });
+    document.querySelectorAll('.guide-dot').forEach((dot) => {
+      dot.addEventListener('click', () => setGuideStep(Number(dot.dataset.step), true));
+    });
+
+    document.getElementById('explode-slider').addEventListener('input', (e) => {
+      if (state.guideActive) closeInstallGuide();
+      state.explodeTarget = null;
+      applyExplode(Number(e.target.value) / 100);
+    });
+
+    document.getElementById('btn-quick-explode').addEventListener('click', () => {
+      if (state.guideActive) closeInstallGuide();
+      const opening = state.explode <= 0.5;
+      state.explodeTarget = opening ? 1 : 0;
+      if (opening) {
+        animateCameraTo(new THREE.Vector3(350, 290, 485), new THREE.Vector3(0, 222, 0), 700);
+      } else {
+        animateCameraTo(new THREE.Vector3(240, 192, 335), new THREE.Vector3(0, 128, 0), 700);
+      }
+    });
+
+    [['toggle-part1', parts.part1], ['toggle-fan', parts.fan], ['toggle-part2', parts.part2], ['toggle-part3', parts.part3]]
+      .forEach(([id, grp]) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          if (state.guideActive) closeInstallGuide();
+          grp.visible = e.target.checked;
+          markShadowDirty();
+        });
+      });
+
+    document.getElementById('toggle-buildplate').addEventListener('change', (e) => {
+      buildPlateGroup.visible = e.target.checked;
+    });
+
+    document.querySelectorAll('.stl-btn').forEach((btn) => {
+      btn.addEventListener('click', () => handleSTLExport(btn.dataset.stl));
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 10. 60FPS ANIMATION LOOP + SMART SHADOW CACHING + FPS COUNTER
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const fpsBadge = document.getElementById('fps-badge');
+    let fpsFrames = 0;
+    let fpsTimer = performance.now();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (state.guideActive) {
+        if (state.guidePlaying) {
+          state.guideStepClock += dt;
+          if (state.guideStepClock >= GUIDE_STEPS[state.guideStep].duration) {
+            setGuideStep((state.guideStep + 1) % GUIDE_STEPS.length, true);
+          }
+        }
+        renderGuideFrame();
+      } else if (state.explodeTarget !== null) {
+        const diff = state.explodeTarget - state.explode;
+        if (Math.abs(diff) < 0.004) {
+          applyExplode(state.explodeTarget);
+          state.explodeTarget = null;
+        } else {
+          applyExplode(state.explode + diff * Math.min(1, dt * 4.4));
+        }
+      }
+
+      if (state.cameraAnim) {
+        const a = state.cameraAnim;
+        const rawT = Math.min(1, (performance.now() - a.startTime) / a.duration);
+        const ease = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        camera.position.lerpVectors(a.startPos, a.endPos, ease);
+        controls.target.lerpVectors(a.startTarget, a.endTarget, ease);
+        if (rawT >= 1) state.cameraAnim = null;
+      }
+
+      updateAirflow(dt, elapsed);
+      controls.update();
+
+      if (state.shadowDirty) {
+        renderer.shadowMap.needsUpdate = true;
+        state.shadowDirty = false;
+      }
+
+      renderer.render(scene, camera)
+
+      fpsFrames++;
+      const now = performance.now();
+      if (now - fpsTimer >= 500) {
+        const fps = Math.round((fpsFrames * 1000) / (now - fpsTimer));
+        fpsBadge.textContent = `${fps} FPS`;
+        fpsFrames = 0;
+        fpsTimer = now;
+      }
+    }
+
+    function startApp() {
+      applyViewMode('solid', false);
+      applyExplode(0);
+      markShadowDirty();
+      animate();
+    }
+
+    if (document.readyState === 'complete') startApp();
+    else window.addEventListener('load', startApp);
+  </script>
+</body>
+</html>
